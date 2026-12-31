@@ -1,6 +1,8 @@
 import { figura, type Trama } from '../data/figuras.ts';
 import { sobre } from '../lib/color.ts';
 import { cuenta, noSeguir, type Que } from '../lib/cuenta.ts';
+import { DETRAS, dura, entre, sentido, vistaDe } from '../lib/camara.ts';
+import { porDetras, type Vista } from '../lib/escena.ts';
 import { dibuja } from '../lib/lienzo.ts';
 import { NOMBRES_TRAMA } from '../lib/tramas.ts';
 import { guarda, lee } from '../lib/progreso.ts';
@@ -14,18 +16,38 @@ const hex = /^#[0-9a-f]{6}$/i;
 let pos = Math.max(0, Math.min(n, Math.round(Number(previo?.paso)) || 0));
 let color = previo?.color && hex.test(previo.color) ? previo.color : f.color;
 let trama: Trama = previo?.trama && previo.trama in NOMBRES_TRAMA ? (previo.trama as Trama) : f.trama;
-const inclinada = { pitch: 0.28, yaw: -0.14 };
-const deFrente = { pitch: 0, yaw: 0 };
-let vista = { ...(pos === n && f.vista ? f.vista : inclinada) };
-let girada = false;
+let vista = vistaDe(f, pos);
+/** Vista elegida a mano. Sin ella, la cámara acompaña al doblez. */
+let libre: Vista | null = null;
+let giro: { de: Vista; t0: number } | null = null;
 let anda = 0;
 
 const lienzo = $<HTMLCanvasElement>('#lienzo');
 const barra = $<HTMLInputElement>('#posicion');
+const deFrente = (v: Vista) => v.pitch === 0 && v.yaw === 0;
+const rotulo = (id: string, t: string) => { if ($(id).textContent !== t) $(id).textContent = t; };
 const pinta = () => {
+  const meta = libre ?? vistaDe(f, pos);
+  const u = giro ? Math.min(1, (performance.now() - giro.t0) / 900) : 1;
+  vista = giro ? entre(giro.de, meta, u * u * (3 - 2 * u)) : meta;
+  if (u >= 1) giro = null;
+  // Si el papel también se mueve, ya hay quien pide el siguiente cuadro.
+  if (giro && !anda) requestAnimationFrame(pinta);
+  rotulo('#ver-plano', deFrente(meta) ? 'Ver inclinada' : 'Ver de frente');
+  rotulo('#lado', porDetras(vista) ? 'Parte de atrás' : 'Parte de delante');
+  $('#lado').toggleAttribute('data-detras', porDetras(vista));
+  rotulo('#ver-detras', porDetras(meta) ? 'Ver por delante' : 'Ver por detrás');
   dibuja(lienzo, f, { posicion: pos, color, trama, vista, guia: true, escala: innerWidth <= 900 ? 0.94 : 0.84 });
   barra.value = String(pos);
   barra.style.setProperty('--avance', `${(pos / n) * 100}%`);
+};
+/** Gira el papel hasta la vista pedida, por el camino corto. */
+const gira = (a: Vista | null) => {
+  const meta = a ?? vistaDe(f, pos);
+  const vueltas = Math.round((vista.yaw - meta.yaw) / (2 * Math.PI)) * 2 * Math.PI;
+  libre = a;
+  giro = quieto ? null : { de: { pitch: vista.pitch, yaw: vista.yaw - vueltas }, t0: performance.now() };
+  pinta();
 };
 /** Suma una sola vez por figura y navegador. Sin contador en la página, no hace nada. */
 const opinion = document.querySelector<HTMLElement>('#opinion');
@@ -41,10 +63,10 @@ const suma = (que: Que) => {
 const texto = () => {
   const fin = pos >= n - 1e-3;
   const i = Math.min(n - 1, Math.floor(pos + 1e-3));
-  const pon = (id: string, t: string) => { if ($(id).textContent !== t) $(id).textContent = t; };
-  pon('#cual', fin ? 'Figura terminada' : `Paso ${i + 1} de ${n}`);
-  pon('#titulo', fin ? '¡Lo conseguiste!' : f.pasos[i].titulo);
-  pon('#ayuda', fin ? `Una hoja, tus manos y ${n} pasos.${f.trazos ? ' Dibuja los detalles con un lápiz.' : ''}` : f.pasos[i].ayuda);
+  const hacia = sentido(f.pasos[i]);
+  rotulo('#cual', fin ? 'Figura terminada' : `Paso ${i + 1} de ${n}${hacia ? ` · ${hacia}` : ''}`);
+  rotulo('#titulo', fin ? '¡Lo conseguiste!' : f.pasos[i].titulo);
+  rotulo('#ayuda', fin ? `Una hoja, tus manos y ${n} pasos.${f.trazos ? ' Dibuja los detalles con un lápiz.' : ''}` : f.pasos[i].ayuda);
   $<HTMLButtonElement>('#antes').disabled = pos <= 0;
   $<HTMLButtonElement>('#despues').disabled = fin;
   $('#ver').textContent = anda ? 'Pausar' : fin ? 'Verla otra vez' : 'Ver el doblez';
@@ -76,34 +98,35 @@ const salva = () => {
 const para = () => { cancelAnimationFrame(anda); anda = 0; };
 const cierraPatron = () => { $('#patron').hidden = true; lienzo.classList.remove('tapado'); $('#ver-patron').setAttribute('aria-pressed', 'false'); $('#ver-patron').textContent = 'Ver hoja abierta'; };
 
-/** Lleva la posición a un destino, animando el papel. */
-function anima(hasta: number, ms: number) {
+/** Lleva la posición a un destino al ritmo de cada paso, para poder seguirlo con las manos. */
+function anima(hasta: number, prisa = 1) {
   para(); cierraPatron();
-  const de = pos, v0 = { ...vista };
-  const v1 = girada ? v0 : hasta >= n && f.vista ? f.vista : inclinada;
-  if (quieto) { pos = hasta; vista = { ...v1 }; pinta(); salva(); texto(); return; }
-  const t0 = performance.now();
-  const paso = (t: number) => {
-    const u = Math.max(0, Math.min(1, (t - t0) / ms));
-    pos = de + (hasta - de) * u;
-    if (!girada) vista = { pitch: v0.pitch + (v1.pitch - v0.pitch) * u, yaw: v0.yaw + (v1.yaw - v0.yaw) * u };
+  if (quieto) { pos = hasta; pinta(); salva(); texto(); return; }
+  const va = Math.sign(hasta - pos);
+  let previo = performance.now(), paso = -1;
+  const cuadro = (t: number) => {
+    const i = Math.max(0, Math.min(n - 1, va > 0 ? Math.floor(pos + 1e-9) : Math.ceil(pos - 1e-9) - 1));
+    const ms = dura(f.pasos[i]) * ($<HTMLInputElement>('#lento').checked ? 2 : 1);
+    pos += (va * Math.max(0, Math.min(60, t - previo)) * prisa) / ms;
+    previo = t;
+    const llega = (hasta - pos) * va <= 0;
+    if (llega) { pos = hasta; anda = 0; salva(); } else anda = requestAnimationFrame(cuadro);
     pinta();
-    if (u < 1) anda = requestAnimationFrame(paso);
-    else { anda = 0; pos = hasta; pinta(); salva(); texto(); }
+    if (llega || Math.floor(pos + 1e-3) !== paso) { paso = Math.floor(pos + 1e-3); texto(); }
   };
-  anda = requestAnimationFrame(paso);
+  anda = requestAnimationFrame(cuadro);
   texto();
 }
-const dura = () => {
-  const i = Math.min(n - 1, Math.floor(pos + 1e-3));
-  return (1100 + 500 * (f.pasos[i].ops.length - 1)) * ($<HTMLInputElement>('#lento').checked ? 2.4 : 1) * (i + 1 - pos);
-};
 const ver = () => {
   if (anda) { para(); salva(); texto(); return; }
-  if (pos >= n - 1e-3) { pos = 0; anima(n, quieto ? 0 : 900 * n); return; }
-  anima(Math.floor(pos + 1e-3) + 1, dura());
+  if (pos >= n - 1e-3) { pos = 0; anima(n); return; }
+  anima(Math.floor(pos + 1e-3) + 1);
 };
-const ir = (p: number) => { const q = Math.max(0, Math.min(n, p)); if (q !== pos) anima(q, Math.min(900, 420 * Math.abs(q - pos))); };
+/** Un paso adelante se ve entero; los saltos largos y la vuelta atrás van más ligeros. */
+const ir = (p: number) => {
+  const q = Math.max(0, Math.min(n, p));
+  if (q !== pos) anima(q, q > pos && q - pos <= 1 ? 1 : 2 * Math.max(1, Math.abs(q - pos)));
+};
 const atras = () => ir(Math.ceil(pos - 1e-3) - 1);
 const adelante = () => ir(Math.floor(pos + 1e-3) + 1);
 
@@ -112,7 +135,7 @@ $('#antes').addEventListener('click', atras);
 $('#despues').addEventListener('click', adelante);
 barra.addEventListener('input', () => { para(); cierraPatron(); pos = Number(barra.value); pinta(); texto(); });
 barra.addEventListener('change', salva);
-$('#reinicia').addEventListener('click', () => { girada = false; ir(0); });
+$('#reinicia').addEventListener('click', () => { if (libre) gira(null); ir(0); });
 document.querySelectorAll<HTMLElement>('[data-paso]').forEach((b) => b.addEventListener('click', () => ir(Number(b.dataset.paso))));
 document.querySelectorAll<HTMLElement>('[data-color]').forEach((b) => b.addEventListener('click', () => { color = b.dataset.color!; pinta(); texto(); salva(); }));
 document.querySelectorAll<HTMLElement>('[data-trama]').forEach((b) => b.addEventListener('click', () => { trama = b.dataset.trama as Trama; pinta(); texto(); salva(); }));
@@ -125,13 +148,9 @@ opinion?.querySelectorAll<HTMLElement>('[data-opina]').forEach((b) => b.addEvent
 }));
 
 const plano = $('#ver-plano');
-plano.addEventListener('click', () => {
-  const recta = vista.pitch === 0 && vista.yaw === 0;
-  vista = { ...(recta ? inclinada : deFrente) };
-  girada = !recta;
-  plano.textContent = recta ? 'Ver de frente' : 'Ver inclinada';
-  pinta();
-});
+const reverso = $('#ver-detras');
+plano.addEventListener('click', () => gira(deFrente(vista) ? null : { pitch: 0, yaw: 0 }));
+reverso.addEventListener('click', () => gira(porDetras(vista) ? null : DETRAS));
 $('#ver-patron').addEventListener('click', () => {
   if (!$('#patron').hidden) { cierraPatron(); return; }
   para(); texto();
@@ -143,10 +162,10 @@ let toma: [number, number, number, number] | null = null;
 lienzo.addEventListener('pointerdown', (e) => { toma = [e.clientX, e.clientY, vista.pitch, vista.yaw]; lienzo.setPointerCapture(e.pointerId); });
 lienzo.addEventListener('pointermove', (e) => {
   if (!toma) return;
-  const tope = (v: number) => Math.max(-1, Math.min(1, v));
-  vista = { pitch: tope(toma[2] + (e.clientY - toma[1]) * 0.006), yaw: tope(toma[3] + (e.clientX - toma[0]) * 0.006) };
-  girada = true; plano.textContent = 'Ver de frente';
-  pinta();
+  // A los lados da la vuelta entera; arriba y abajo se para antes de quedar cabeza abajo.
+  giro = null;
+  libre = { pitch: Math.max(-1.4, Math.min(1.4, toma[2] + (e.clientY - toma[1]) * 0.008)), yaw: toma[3] + (e.clientX - toma[0]) * 0.01 };
+  if (!anda) pinta();
 });
 for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) lienzo.addEventListener(t, () => { toma = null; });
 addEventListener('keydown', (e) => {

@@ -40,9 +40,11 @@ const otras = [...nivel.slice(aqui + 1), ...nivel.slice(0, aqui)].slice(0, 6);
         <p><svg class="muestra valle" viewBox="0 0 40 4" aria-hidden="true"><path d="M0 2H40" /></svg>valle <svg class="muestra monte" viewBox="0 0 40 4" aria-hidden="true"><path d="M0 2H40" /></svg>monte</p>
       </div>
       <div class="mesa-pie">
-        <p id="pista">Arrastra el papel para girarlo</p>
+        <p class="lado" id="lado">Parte de delante</p>
+        <p id="pista">Arrastra el papel para verlo por todos lados</p>
         <div>
           <button type="button" class="boton boton-linea" id="ver-plano">Ver de frente</button>
+          <button type="button" class="boton boton-linea" id="ver-detras">Ver por detrás</button>
           <button type="button" class="boton boton-linea" id="ver-patron" aria-pressed="false" aria-controls="patron">Ver hoja abierta</button>
         </div>
       </div>

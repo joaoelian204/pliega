@@ -20,6 +20,10 @@
 @keyframes abre { from { opacity: 0; scale: .55; } }
 .mesa-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; padding: 0 var(--margen) 1.4rem; position: relative; }
 .mesa-pie > div { display: flex; flex-wrap: wrap; gap: .6rem; }
+.lado { flex-basis: 100%; display: flex; align-items: center; gap: .55rem; font-weight: 700; }
+/* La hoja en pequeño: llena por delante, hueca por detrás, como las puntas de las flechas. */
+.lado::before { content: ''; width: .8rem; height: .8rem; border: 2px solid currentColor; background: currentColor; rotate: 45deg; }
+.lado[data-detras]::before { background: none; }
 .mesa :focus-visible { outline-color: currentColor; }
 .guia { display: flex; flex-direction: column; justify-content: center; gap: 1.1rem; padding: 2rem clamp(1.25rem, 3.2vw, 3.25rem); }
 .guia-texto { min-height: 13.5rem; display: flex; flex-direction: column; justify-content: flex-end; }
