@@ -1,0 +1,34 @@
+---
+/** Senbazuru 千羽鶴: grullas ensartadas en hilos, como se cuelgan en templos y hospitales. */
+import { estados, figura } from '../../data/figuras.ts';
+import { PAPELES, luminancia } from '../../lib/color.ts';
+import { encuadre, escena, visibles } from '../../lib/escena.ts';
+const grulla = figura('grulla')!;
+const papel = estados(grulla).at(-1)!;
+const caras = visibles(escena(papel, '#e6e6e6', grulla.vista));
+const e = encuadre(papel, grulla.vista);
+const colores = PAPELES.map((p) => p[2]).filter((c) => c !== '#c9283e');
+// Cuántas grullas lleva cada hilo: corto en el centro para dejar sitio a la grande.
+const hilos = [6, 4, 5, 3, 1, 2, 1, 3, 5, 4, 6];
+const [ANCHO, ALTO, PASO] = [660, 440, 66];
+---
+<svg class="senbazuru" viewBox={`0 0 ${ANCHO} ${ALTO}`} preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+  <defs>
+    <symbol id="grullita" viewBox={`${e.cx - e.r} ${e.cy - e.r} ${2 * e.r} ${2 * e.r}`} overflow="visible">
+      {caras.map((c) => {
+        const d = 'M' + c.puntos.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L') + 'z';
+        return <><path d={d} fill={c.color ? 'currentColor' : '#fff'} /><path d={d} fill="#101a38" opacity={Math.max(0, 0.95 - luminancia(c.relleno)).toFixed(2)} /></>;
+      })}
+    </symbol>
+  </defs>
+  {hilos.map((cuantas, i) => {
+    const x = ((i + 0.5) * ANCHO) / hilos.length;
+    const baja = 18 + (i % 3) * 14;
+    return (
+      <g>
+        <path d={`M${x} 0V${baja + (cuantas - 1) * PASO + 20}`} stroke="#fff" stroke-opacity=".45" />
+        {Array.from({ length: cuantas }, (_, k) => <use href="#grullita" x={x - 25} y={baja + k * PASO} width="50" height="50" color={colores[(i * 2 + k) % colores.length]} />)}
+      </g>
+    );
+  })}
+</svg>

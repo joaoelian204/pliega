@@ -1,0 +1,12 @@
+---
+/** Shimenawa 注連縄: la cuerda trenzada de los santuarios, con sus shide 紙垂 de papel en zigzag. */
+const uri = (svg: string) => `url("data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g, '%27')}")`;
+const cuerda = uri(`<svg xmlns='http://www.w3.org/2000/svg' width='44' height='26'><path fill='#d9b866' d='M0 3h44v20H0z'/><path d='M-14 25C4 24 10 2 30 1M8 25C26 24 32 2 52 1M-36 25C-18 24 -12 2 8 1' fill='none' stroke='#8a6420' stroke-width='2'/><path d='M-6 21C6 19 12 8 24 6M16 21C28 19 34 8 46 6' fill='none' stroke='#f3dda0' stroke-width='2.5'/></svg>`);
+// Cuatro tramos de una misma tira: cada uno baja y se desplaza hacia un lado.
+const tramos = [0, 1, 2, 3].map((i) => {
+  const [x, y] = [30 + i * 13, 4 + i * 25];
+  return `<path d='M${x} ${y}l26 9v31l-26 -9z' fill='${i % 2 ? '#e3e8f1' : '#fff'}' stroke='#7f8aa6' stroke-width='1.2' stroke-linejoin='round'/>`;
+}).join('');
+const shide = uri(`<svg xmlns='http://www.w3.org/2000/svg' width='240' height='125'>${tramos}</svg>`);
+---
+<div class="shimenawa" aria-hidden="true" style={`--cuerda:${cuerda};--shide:${shide}`}></div>

@@ -1,0 +1,20 @@
+---
+/**
+ * Sashiko 刺し子: puntadas blancas sobre índigo para reforzar la ropa de trabajo.
+ * Es un hitomezashi: cada fila y cada columna empieza en puntada o en hueco, y del cruce nace el dibujo.
+ */
+const FILAS = [1, 0, 0, 1, 0, 1, 1, 0];
+const LADO = 14;
+const n = FILAS.length;
+const corta = 2; // la puntada no llega al cruce, como el hilo de verdad
+let d = '';
+FILAS.forEach((empieza, i) => {
+  for (let k = empieza; k < n; k += 2) {
+    const [a, b, c] = [k * LADO + corta, (k + 1) * LADO - corta, (i + 0.5) * LADO];
+    d += `M${a} ${c}H${b}M${c} ${a}V${b}`;
+  }
+});
+const lado = n * LADO;
+const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${lado}' height='${lado}'><g transform='translate(-${LADO / 2} -${LADO / 2})'><path d='${d}' fill='none' stroke='#fff' stroke-width='2' stroke-linecap='round'/><path transform='translate(${lado} 0)' d='${d}' fill='none' stroke='#fff' stroke-width='2' stroke-linecap='round'/><path transform='translate(0 ${lado})' d='${d}' fill='none' stroke='#fff' stroke-width='2' stroke-linecap='round'/></g></svg>`;
+---
+<div class="sashiko" aria-hidden="true" style={`--trama:url("data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g, '%27')}")`}></div>

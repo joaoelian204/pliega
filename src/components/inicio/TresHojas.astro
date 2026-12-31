@@ -1,0 +1,48 @@
+---
+/** Tres hojas grandes que se rasgan para entrar en su lección. */
+import Fondo from '../Fondo.astro';
+import Palabras from '../Palabras.astro';
+import Papel from '../Papel.astro';
+import Patron from '../Patron.astro';
+import { figura, type Figura } from '../../data/figuras.ts';
+import { sobre } from '../../lib/color.ts';
+import { ruta } from '../../lib/ruta.ts';
+const f = (id: string) => figura(id)!;
+// Cada hoja lleva una trama que conversa con su figura.
+const primeras = [
+  { x: f('fuji'), trama: 'seigaiha', ja: '青海波', dice: 'Olas seigaiha: deseo de una vida en calma.' },
+  { x: f('mariposa'), trama: 'shippo', ja: '七宝', dice: 'Círculos shippō: armonía que no se acaba.' },
+  { x: f('kabuto'), trama: 'yagasuri', ja: '矢絣', dice: 'Flechas yagasuri: avanzar sin volver atrás.' },
+] as const;
+
+const CUANTAS = 6;
+/** Siempre caben seis dibujos del mismo tamaño: si hay más pasos, se eligen repartidos. */
+const muestras = (x: Figura) => {
+  const n = x.pasos.length;
+  return n < CUANTAS ? Array.from({ length: n + 1 }, (_, i) => i) : Array.from({ length: CUANTAS }, (_, i) => Math.round((i * n) / (CUANTAS - 1)));
+};
+---
+<section class="primeras" id="primeras" aria-labelledby="t-primeras">
+  <header class="titular titular-trama">
+    <Fondo trama="asanoha" escala={3} color="#c9283e" fuerza={0.3} />
+    <h2 id="t-primeras" class="palabras" data-entra><Palabras texto="Tres hojas para empezar" /></h2>
+    <p>Pulsa la esquina, o cualquier parte de la hoja, y rásgala para empezar.</p>
+  </header>
+  {primeras.map(({ x, trama, ja, dice }) => (
+    <a class="franja" data-entra href={ruta(`/figuras/${x.id}/`)} style={`--fondo:${x.fondo};--texto:${sobre(x.fondo)}`}>
+      <div class="franja-debajo" aria-hidden="true"><Patron figura={x} /></div>
+      <div class="hoja">
+      <Fondo trama={trama} />
+      <div class="franja-nombre">
+        <span lang="ja">{x.ja}</span>
+        <h3>{x.nombre}</h3>
+        <p>{x.nivel}, {x.pasos.length} pasos</p>
+        <p class="franja-trama"><span lang="ja">{ja}</span>{dice}</p>
+      </div>
+      <ol class="franja-pasos" aria-hidden="true">
+        {muestras(x).map((paso, i) => <li style={`--i:${i}`}><Papel figura={x} paso={paso} trama sombra /></li>)}
+      </ol>
+      </div>
+    </a>
+  ))}
+</section>

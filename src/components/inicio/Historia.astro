@@ -1,0 +1,24 @@
+---
+/** Cuatro momentos del papel en Japón, bajo una cuerda de santuario. */
+import Palabras from '../Palabras.astro';
+import Shimenawa from '../adornos/Shimenawa.astro';
+const historia = [
+  { ja: '伝来', cuando: 'Siglo VII', titulo: 'Llega el papel', texto: 'La crónica Nihon Shoki cuenta que un monje de Goguryeo, en la península coreana, llevó a Japón la técnica de hacerlo. Los talleres locales la convirtieron en washi, fino y muy resistente.' },
+  { ja: '折形', cuando: 'Época samurái', titulo: 'Doblar es cortesía', texto: 'Las casas guerreras fijan el origata: cada regalo se envuelve con un pliegue propio. La forma del papel dice qué hay dentro y con qué respeto se entrega.' },
+  { ja: '千羽鶴', cuando: '1797', titulo: 'Un libro para jugar', texto: 'Se publica en Kioto el Hiden Senbazuru Orikata, con grullas unidas entre sí en una sola hoja cortada. Es el libro de origami recreativo más antiguo que se conoce.' },
+  { ja: '記号', cuando: 'Años 50', titulo: 'Un idioma de líneas', texto: 'Akira Yoshizawa dibuja sus figuras con rayas y flechas. Ese sistema permite aprender un pliegue sin compartir idioma, y es el que usa este taller.' },
+];
+---
+<section class="historia" aria-labelledby="t-historia">
+  <Shimenawa />
+  <h2 id="t-historia" class="palabras" data-entra><Palabras texto="Del altar al recreo" /></h2>
+  <p class="historia-nota">Las tiras en zigzag se llaman <i lang="ja-Latn">shide</i>: papel blanco que señala lo sagrado en los santuarios sintoístas.</p>
+  <ol>
+    {historia.map((h, i) => (
+      <li data-entra style={`--i:${i}`}>
+        <span class="historia-ja" lang="ja" aria-hidden="true">{h.ja}</span>
+        <div><p class="historia-cuando">{h.cuando}</p><h3>{h.titulo}</h3><p>{h.texto}</p></div>
+      </li>
+    ))}
+  </ol>
+</section>

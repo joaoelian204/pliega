@@ -1,0 +1,37 @@
+---
+/** Los seis gestos básicos, sobre índigo bordado con sashiko. */
+import Palabras from '../Palabras.astro';
+import Papel from '../Papel.astro';
+import Sashiko from '../adornos/Sashiko.astro';
+import { estados, figura } from '../../data/figuras.ts';
+import { aplica, hojaInicial, type Op } from '../../lib/motor.ts';
+const grulla = figura('grulla')!;
+const hoja = hojaInicial('cuadro', 1);
+const mitad = (sentido: 'valle' | 'monte'): Op => ({ tipo: 'pliegue', p: [-70, 0], q: [70, 0], lado: [0, -70], sentido });
+const inclinada = { pitch: 0.75, yaw: -0.45 };
+const e = estados(grulla);
+const gestos = [
+  { ja: '谷折り', romaji: 'tani-ori', nombre: 'Doblez de valle', texto: 'El papel viene hacia ti y se cierra como un libro. Se dibuja con rayas.', linea: 'valle', estado: aplica(hoja, mitad('valle'), 0.62), vista: inclinada },
+  { ja: '山折り', romaji: 'yama-ori', nombre: 'Doblez de monte', texto: 'El papel se va hacia atrás y deja una cresta. Se dibuja con raya y dos puntos.', linea: 'monte', estado: aplica(hoja, mitad('monte'), 0.4), vista: inclinada },
+  { ja: '裏返す', romaji: 'uragaesu', nombre: 'Dar la vuelta', texto: 'Gira la figura de lado, como una página. Lo de arriba sigue arriba.', estado: aplica(estados(figura('conejo')!)[5], { tipo: 'vuelta' }, 0.3), vista: { pitch: 0.2, yaw: 0 } },
+  { ja: '中割り折り', romaji: 'nakawari-ori', nombre: 'Hundir hacia dentro', texto: 'Abre un poco las capas y mete la punta entre ellas. Así nacen los cuellos y las colas.', estado: e[7], vista: undefined },
+  { ja: '正方基本形', romaji: 'seihō kihonkei', nombre: 'Base cuadrada', texto: 'Cuatro solapas que comparten una esquina cerrada. De aquí salen la grulla, la rana y el lirio.', estado: e[2], vista: undefined },
+  { ja: '鶴の基本形', romaji: 'tsuru no kihonkei', nombre: 'Base de pájaro', texto: 'Dos alas arriba y dos patas abajo. Quien la domina ya casi tiene la grulla.', estado: e[4], vista: undefined },
+];
+---
+<section class="gestos" aria-labelledby="t-gestos">
+  <Sashiko />
+  <header class="titular">
+    <h2 id="t-gestos" class="palabras" data-entra><Palabras texto="El idioma del papel" /></h2>
+    <p>En japonés, <i lang="ja-Latn">oru</i> es doblar y <i lang="ja-Latn">kami</i>, papel. Con estos seis gestos se lee cualquier diagrama.</p>
+  </header>
+  <dl>
+    {gestos.map((g) => (
+      <div class="gesto" data-entra>
+        <Papel figura={grulla} estado={g.estado} vista={g.vista} color="#f7b90f" />
+        <dt><span lang="ja">{g.ja}</span><b>{g.nombre}</b><i lang="ja-Latn">{g.romaji}</i></dt>
+        <dd>{g.texto}{g.linea && <svg class={`muestra ${g.linea}`} viewBox="0 0 120 4" aria-hidden="true"><path d="M0 2H120" /></svg>}</dd>
+      </div>
+    ))}
+  </dl>
+</section>
