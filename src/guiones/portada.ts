@@ -1,4 +1,5 @@
 import { figura } from '../data/figuras.ts';
+import { dura, vistaDe } from '../lib/camara.ts';
 import { dibuja } from '../lib/lienzo.ts';
 import { ruta } from '../lib/ruta.ts';
 
@@ -18,11 +19,7 @@ let antes = 0;
 
 const pinta = () => {
   const fin = f.pasos.length;
-  // Al terminar, la figura se inclina hacia su mejor ángulo.
-  const k = f.vista ? Math.max(0, Math.min(1, pos - fin + 1)) : 0;
-  const base = { pitch: 0.3, yaw: -0.18 };
-  const vista = f.vista ? { pitch: base.pitch + (f.vista.pitch - base.pitch) * k, yaw: base.yaw + (f.vista.yaw - base.yaw) * k } : base;
-  dibuja(lienzo, f, { posicion: pos, color: f.color === '#f4f6f5' ? '#dfe9ef' : f.color, trama: f.trama, vista, escala: 0.94 });
+  dibuja(lienzo, f, { posicion: pos, color: f.color === '#f4f6f5' ? '#dfe9ef' : f.color, trama: f.trama, vista: vistaDe(f, pos), escala: 0.94 });
   barra.value = String(pos);
   barra.style.setProperty('--avance', `${(pos / fin) * 100}%`);
 };
@@ -34,7 +31,7 @@ const estado = () => {
 let aLaVista = true;
 const cuadro = (t: number) => {
   if (!anda || !aLaVista) return;
-  pos = Math.min(f.pasos.length, pos + Math.min(60, t - (antes || t)) / 900);
+  pos = Math.min(f.pasos.length, pos + Math.min(60, t - (antes || t)) / (dura(f.pasos[Math.min(f.pasos.length - 1, Math.floor(pos))]) * 0.75));
   antes = t;
   pinta();
   if (pos >= f.pasos.length) { anda = false; estado(); } else requestAnimationFrame(cuadro);

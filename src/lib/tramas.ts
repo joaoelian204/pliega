@@ -50,8 +50,8 @@ export const TRAMAS: Record<Exclude<Trama, 'liso'>, Dibujo> = {
   asanoha: asanoha(),
   seigaiha: seigaiha(),
   shippo: shippo(),
-  ichimatsu: { w: 20, h: 20, d: 'M0 0h10v10H0zM10 10h10v10H10z', modo: 'relleno' },
-  yagasuri: { w: 20, h: 24, d: 'M0 0L5 6V18L0 12zM10 0L5 6V18L10 12zM10 12L15 6V18L10 24zM20 12L15 6V18L20 24z', modo: 'relleno' },
+  ichimatsu: { w: 20, h: 20, d: 'M0 0L10 0L10 10L0 10zM10 10L20 10L20 20L10 20z', modo: 'relleno' },
+  yagasuri: { w: 20, h: 24, d: 'M0 0L5 6L5 18L0 12zM10 0L5 6L5 18L10 12zM10 12L15 6L15 18L10 24zM20 12L15 6L15 18L20 24z', modo: 'relleno' },
 };
 export const NOMBRES_TRAMA: Record<Trama, [string, string, string]> = {
   liso: ['Liso', '無地', 'sin dibujo'],

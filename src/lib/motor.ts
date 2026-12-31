@@ -8,6 +8,8 @@
  * Coordenadas: x a la derecha, y hacia abajo, z hacia quien mira.
  * El orden del arreglo es el orden de las capas: la última es la de encima.
  */
+import { roturas } from './medidas.ts';
+
 export type P2 = [number, number];
 export type P3 = [number, number, number];
 
@@ -18,6 +20,10 @@ export interface Faceta {
   cara: 0 | 1;
   /** Solo durante una animación. */
   mueve?: boolean;
+  /** Lados que solo separan dos tiras de papel curvado: no son cantos. */
+  falsos?: boolean[];
+  /** Altura de su capa dentro de la tira, de 0 a 1. */
+  capa?: number;
 }
 
 export type Filtro = (centro: P2, capa: number, total: number) => boolean;
@@ -87,8 +93,34 @@ export function recorta(f: Faceta, n: [number, number, number], positivo: boolea
 
 const otra = (c: 0 | 1): 0 | 1 => (c ? 0 : 1);
 
-/** Aplica una operación hasta la fracción t (0 a 1). */
-export function aplica(estado: Faceta[], op: Op, t = 1): Faceta[] {
+/** Cuánto se adelanta la punta al doblez: 0 sería una tabla rígida. */
+const COMBA = 0.4;
+interface Tira { de: number; a: number; ang: number; x: number; z: number }
+
+/**
+ * Perfil del papel en el aire, de la línea del doblez a la punta. Primero se levanta
+ * la punta y el doblez se marca al final, como cuando se hace con los dedos.
+ */
+function perfil(largo: number, vuelta: number, t: number, tiras: number): Tira[] {
+  const r: Tira[] = [];
+  const h = largo / tiras;
+  let x = 0, z = 0;
+  for (let k = 0; k < tiras; k++) {
+    const s = tiras > 1 ? k / (tiras - 1) : 1;
+    let ang = vuelta * Math.min(1, Math.max(0, tiras > 1 ? t * (1 + COMBA) - COMBA * (1 - s) : t));
+    // De canto justo no se sabe qué cara se ve.
+    if (Math.abs(ang - Math.PI / 2) < 1e-4) ang = Math.PI / 2 + 1e-4;
+    r.push({ de: k * h, a: k === tiras - 1 ? Infinity : (k + 1) * h, ang, x, z });
+    x += h * Math.cos(ang); z += h * Math.sin(ang);
+  }
+  return r;
+}
+
+/**
+ * Aplica una operación hasta la fracción t (0 a 1). Con `curva`, el papel se comba por el camino.
+ * Con `juntas`, todas las capas suben a la vez: es lo que hace un pétalo, que tira de sus vecinas.
+ */
+export function aplica(estado: Faceta[], op: Op, t = 1, { curva = false, juntas = false } = {}): Faceta[] {
   if (op.tipo === 'vuelta') {
     const a = Math.PI * t;
     const pasado = t > 0.5;
@@ -113,11 +145,10 @@ export function aplica(estado: Faceta[], op: Op, t = 1): Faceta[] {
   }
 
   const n = normal(op);
-  const ang = Math.PI * t * (op.giro ?? 1);
-  const plano = t === 1 && (op.giro ?? 1) === 1;
-  const signo = op.sentido === 'monte' || op.sentido === 'debajo' ? -1 : 1;
+  const giro = Math.PI * (op.giro ?? 1);
+  const signo = !juntas && (op.sentido === 'monte' || op.sentido === 'debajo') ? -1 : 1;
   const quietas: Faceta[] = [];
-  const mueven: Faceta[] = [];
+  const partes: Faceta[] = [];
   const cortes: number[] = [];
   let primera = -1, ultima = 0;
 
@@ -131,20 +162,42 @@ export function aplica(estado: Faceta[], op: Op, t = 1): Faceta[] {
     if (!parte) return;
     cortes.push(quietas.length);
     ultima = quietas.length;
-    mueven.push({
-      hoja: parte.hoja,
-      pos: parte.pos.map<P3>(([x, y, z]) => {
-        const d = x * n[0] + y * n[1] - n[2];
-        const k = d * (Math.cos(ang) - 1);
-        return [x + n[0] * k, y + n[1] * k, plano ? z : z + signo * d * Math.sin(ang)];
-      }),
-      cara: ang > Math.PI / 2 ? otra(parte.cara) : parte.cara,
-      mueve: t < 1,
-    });
+    partes.push(parte);
   });
 
-  // Las capas se invierten al pasar de la vertical; hacia dentro, cada una sigue junto a la suya.
-  if (ang > Math.PI / 2 && op.sentido !== 'dentro') mueven.reverse();
+  const lejos = ([x, y]: P3) => x * n[0] + y * n[1] - n[2];
+  const largo = Math.max(0, ...partes.flatMap((f) => f.pos.map(lejos)));
+  // Con muchas capas, menos tiras: el dibujo tiene que seguir siendo fluido.
+  const tiras = curva && t < 1 ? Math.max(1, Math.min(22, Math.ceil(largo / 2.5), Math.ceil(110 / partes.length))) : 1;
+  const mueven = perfil(largo, giro, t, tiras).flatMap(({ de, a, ang, x, z }) => {
+    const tira = partes.flatMap<Faceta>((f) => {
+      let p: Faceta | null = f;
+      if (de > 0) p = recorta(p, [n[0], n[1], n[2] + de], true);
+      if (p && a < Infinity) p = recorta(p, [n[0], n[1], n[2] + a], false);
+      if (!p) return [];
+      const d = p.pos.map(lejos);
+      const enCorte = (v: number) => (de > 0 && Math.abs(v - de) < 1e-4) || Math.abs(v - a) < 1e-4;
+      return [{
+        hoja: p.hoja,
+        pos: p.pos.map<P3>((v, i) => {
+          const k = x + (d[i] - de) * Math.cos(ang) - d[i];
+          return [v[0] + n[0] * k, v[1] + n[1] * k, t === 1 && giro === Math.PI ? v[2] : v[2] + signo * (z + (d[i] - de) * Math.sin(ang))];
+        }),
+        cara: ang > Math.PI / 2 ? otra(p.cara) : p.cara,
+        mueve: t < 1,
+        falsos: tiras > 1 ? d.map((v, i) => enCorte(v) && Math.abs(v - d[(i + 1) % d.length]) < 1e-4) : undefined,
+      }];
+    });
+    // Las capas se invierten al pasar de la vertical; hacia dentro, cada una sigue junto a la suya.
+    if (ang > Math.PI / 2 && op.sentido !== 'dentro') tira.reverse();
+    return tiras > 1 ? tira.map((f, i) => ({ ...f, capa: (i + 1) / tira.length })) : tira;
+  });
+  if (juntas && giro * t <= Math.PI / 2) {
+    // Hasta la vertical, cada capa sigue en su sitio del montón.
+    const r = [...quietas];
+    for (let i = mueven.length - 1; i >= 0; i--) r.splice(cortes[i], 0, mueven[i]);
+    return r;
+  }
   const techo = op.bajo ? quietas.findIndex((f, i) => op.bajo!(centro(f.hoja), i, quietas.length)) : -1;
   if (techo >= 0) return [...quietas.slice(0, techo), ...mueven, ...quietas.slice(techo)];
   if (op.sentido === 'monte') return [...mueven, ...quietas];
@@ -162,13 +215,54 @@ export function hojaInicial(forma: 'rombo' | 'cuadro', cara: 0 | 1): Faceta[] {
   return [{ hoja: p, pos: p.map(([x, y]) => [x, y, 0]), cara }];
 }
 
-/** Un paso puede encadenar varios pliegues; t recorre todos en orden. */
-export function aplicaPaso(estado: Faceta[], ops: Accion[], t = 1): Faceta[] {
-  let r = estado;
+export const suave = (t: number) => t * t * t * (t * (6 * t - 15) + 10);
+const soloMarca = (a: Accion) => [a].flat().every((op) => op.tipo === 'marca');
+
+/** Qué acción del paso toca en t y cuánto lleva. Marcar no mueve el papel, así que no gasta tiempo. */
+export function reloj(ops: Accion[], t: number): { i: number; u: number } {
+  const total = movimientos(ops);
+  let queda = Math.min(1, Math.max(0, t)) * total;
   for (let i = 0; i < ops.length; i++) {
-    const u = Math.min(1, Math.max(0, t * ops.length - i));
-    if (u <= 0) break;
-    for (const op of [ops[i]].flat()) r = aplica(r, op, u);
+    if (soloMarca(ops[i])) continue;
+    if (queda < 1) return { i, u: queda };
+    queda -= 1;
   }
+  return { i: ops.length, u: 0 };
+}
+/** Cuántos gestos seguidos tiene un paso. */
+export const movimientos = (ops: Accion[]) => ops.filter((a) => !soloMarca(a)).length || 1;
+
+const etapas = new WeakMap<Accion[], Faceta[][]>();
+/** El papel antes de cada acción del paso, y al final. */
+export function tramos(estado: Faceta[], ops: Accion[]): Faceta[][] {
+  let r = etapas.get(ops);
+  if (!r || r[0] !== estado) {
+    r = [estado];
+    for (const accion of ops) r.push([accion].flat().reduce((e, op) => aplica(e, op), r[r.length - 1]));
+    etapas.set(ops, r);
+  }
+  return r;
+}
+
+const tirones = new WeakMap<Op, boolean>();
+/** En los pétalos unos pliegues tiran de otros: se mueven como menos se separe el papel. */
+function tiran(estado: Faceta[], ops: Op[]): boolean {
+  let r = tirones.get(ops[0]);
+  if (r === undefined) {
+    const [si, no] = [true, false].map((juntas) => roturas(ops.reduce((e, op) => aplica(e, op, 0.45, { juntas }), estado)));
+    tirones.set(ops[0], (r = si < no));
+  }
+  return r;
+}
+
+/** Un paso puede encadenar varios pliegues; t recorre todos en orden, cada uno con su arranque y su frenada. */
+export function aplicaPaso(estado: Faceta[], ops: Accion[], t = 1): Faceta[] {
+  const { i, u } = t >= 1 ? { i: ops.length, u: 0 } : reloj(ops, t);
+  let r = tramos(estado, ops)[i];
+  if (u <= 0) return r;
+  const varias = [ops[i]].flat();
+  const petalo = varias.some((op) => op.tipo === 'pliegue' && (op.sentido === 'encima' || op.sentido === 'debajo'));
+  const modo = petalo ? { juntas: tiran(r, varias) } : { curva: true };
+  for (const op of varias) r = aplica(r, op, suave(u), modo);
   return r;
 }
