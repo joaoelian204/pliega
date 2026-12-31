@@ -11,9 +11,9 @@
 .sonido:hover { color: var(--beni-hondo); }
 .sonido[aria-pressed='true'] .mudo, .sonido[aria-pressed='false'] .ondas { display: none; }
 .red { width: 1.35rem; height: 1.35rem; fill: currentColor; }
-.codigo { flex: none; width: 2.75rem; height: 2.75rem; margin-inline: -.75rem -1.5rem; display: grid; place-items: center; }
+.codigo { flex: none; display: flex; align-items: center; justify-content: center; gap: .5rem; min-width: 2.75rem; height: 2.75rem; font-weight: 700; text-decoration: none; }
 .codigo:hover { color: var(--beni-hondo); }
-.codigo + .sonido { margin-left: -1rem; }
+.codigo + .sonido { margin-left: -1.75rem; }
 .pie { display: grid; grid-template-columns: auto minmax(0, 34rem) auto; justify-content: space-between; align-items: center; gap: 1.5rem 3rem; padding: 2.5rem var(--margen); background: var(--ai); color: #e6eaf4; font-size: .95rem; }
 .pie-ja { font: 800 1.9rem/1.1 var(--titulo); writing-mode: vertical-rl; color: var(--yamabuki); }
 .pie nav { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
