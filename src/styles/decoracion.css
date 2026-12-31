@@ -1,0 +1,20 @@
+/* ---------- Adornos: uno distinto por sección, cada uno con su motivo ---------- */
+/* Sashiko: se ve pleno arriba a la derecha y se apaga bajo el texto. */
+.sashiko { position: absolute; inset: 0; z-index: -1; opacity: .14; background: var(--trama); }
+.sashiko::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, var(--ai) 25%, transparent 85%); }
+.gestos { position: relative; isolation: isolate; }
+
+/* Shimenawa: `round` ajusta el número de tiras al ancho, sin cortar ninguna. */
+.shimenawa { position: absolute; inset: 0 0 auto; height: 9.5rem; background: var(--cuerda) 0 0 / 2.75rem 1.625rem repeat-x, var(--shide) 0 1.1rem / 15rem 7.8rem round no-repeat; background-repeat: repeat-x, round no-repeat; }
+.historia { position: relative; }
+.historia .historia-nota { max-width: 40rem; margin-top: .9rem; font-size: 1.15rem; }
+
+/* Senbazuru: los hilos cuelgan del borde y rodean a la grulla grande. */
+.senbazuru { position: absolute; inset: 0 auto 0 0; width: 50%; height: 100%; }
+.cierre { position: relative; isolation: isolate; }
+.cierre .senbazuru { z-index: -1; }
+
+@media (max-width: 700px) {
+  .shimenawa { height: 7rem; background-size: 2.2rem 1.3rem, 10rem 5.2rem; background-position: 0 0, 0 .9rem; }
+  .senbazuru { inset: 0 0 auto; width: 100%; height: 20rem; }
+}

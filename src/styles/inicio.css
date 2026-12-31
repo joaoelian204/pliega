@@ -1,0 +1,53 @@
+/* ---------- Franjas ---------- */
+.titular { padding: clamp(4rem, 8vw, 7rem) var(--margen) clamp(2rem, 4vw, 3.25rem); }
+.titular h2, .historia h2, .cierre h2 { font-size: clamp(2.2rem, 4.6vw, 4rem); letter-spacing: -.015em; }
+.titular p { max-width: 44rem; margin-top: .9rem; font-size: 1.15rem; }
+/* Trama en blanco sobre el color: aclara el fondo, así el texto en tinta gana contraste. */
+.fondo { --velo: linear-gradient(transparent, transparent); position: absolute; inset: 0; z-index: -1; background: var(--velo), var(--trama); pointer-events: none; }
+.hoja .fondo { --apaga: color-mix(in srgb, var(--fondo) 65%, transparent); --velo: linear-gradient(90deg, var(--apaga) 16rem, transparent 26rem); }
+.titular-trama { position: relative; isolation: isolate; }
+.titular-trama .fondo { --velo: linear-gradient(100deg, var(--gofun) 48%, transparent 88%); }
+.primeras { overflow-x: clip; }
+.franja { position: relative; display: block; background: var(--gofun); color: var(--texto); text-decoration: none; }
+/* Debajo de cada hoja espera el patrón de pliegues de su figura. */
+.franja-debajo { position: absolute; inset: 0; overflow: hidden; color: var(--beni); opacity: .55; }
+.franja-debajo .patron { position: absolute; top: 50%; left: 50%; width: max(100%, 40rem); translate: -50% -50%; }
+.hoja { --esquina: 5.5rem; position: relative; isolation: isolate; clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--esquina)), calc(100% - var(--esquina)) 100%, 0 100%); transition: clip-path .5s var(--sale); display: grid; grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr); align-items: center; gap: 2rem 2.25rem; padding: 2.25rem max(var(--margen), 6rem) 2.25rem var(--margen); background: var(--fondo); }
+.hoja::after { content: ''; position: absolute; right: 0; bottom: 0; width: var(--esquina); height: var(--esquina); background: linear-gradient(135deg, #fff 20%, #e9ecf1 40%, #c3cbd9 50%, transparent 50.4%); transition: width .5s var(--sale), height .5s var(--sale); }
+.franja:hover .hoja, .franja:focus-visible .hoja { --esquina: 6.75rem; }
+.franja:focus-visible { outline-offset: -6px; outline-color: var(--ai); }
+.franja h3 { font-size: clamp(1.8rem, 3vw, 2.6rem); margin: .15rem 0 .4rem; text-decoration: underline transparent; text-decoration-thickness: 3px; text-underline-offset: .15em; transition: text-decoration-color .2s; }
+.franja:hover h3 { text-decoration-color: currentColor; }
+.franja-nombre > span { font: 800 1.15rem/1 var(--titulo); }
+.franja .franja-trama { margin-top: 1rem; max-width: 15rem; font-size: .95rem; line-height: 1.4; }
+.franja-trama span { display: block; font: 800 1.15rem/1.3 var(--titulo); }
+/* Seis columnas iguales en las tres hojas: ninguna figura encoge respecto a otra. */
+.franja-pasos { display: grid; grid-template-columns: repeat(6, minmax(0, 11rem)); align-items: center; gap: clamp(.5rem, 1.2vw, 1.25rem); }
+.franja-pasos .papel { height: auto; aspect-ratio: 1; }
+
+
+/* ---------- Gestos ---------- */
+.gestos { background: var(--ai); color: #eef1f8; padding-bottom: clamp(4rem, 8vw, 7rem); }
+.gestos dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); gap: 3.25rem 4rem; padding-inline: var(--margen); }
+.gesto { display: grid; grid-template: "dibujo titulo" auto "dibujo texto" 1fr / 8rem minmax(0, 1fr); gap: .5rem 1.75rem; }
+.gesto > .papel { grid-area: dibujo; height: 8rem; }
+.gesto dt { grid-area: titulo; }
+.gesto dt span { display: block; font: 800 1.9rem/1.15 var(--titulo); color: var(--yamabuki); }
+.gesto dt b { font-size: 1.12rem; }
+.gesto dt i { margin-left: .6rem; color: #b9c3dc; }
+.gesto dd { grid-area: texto; max-width: 27rem; color: #d7deee; }
+.gesto .muestra { width: 7.5rem; margin-top: .9rem; color: var(--sakura); }
+
+
+/* ---------- Historia ---------- */
+.historia { padding: clamp(11rem, 15vw, 14rem) var(--margen) clamp(4rem, 8vw, 7rem); }
+.historia ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem 2.25rem; margin-top: clamp(2.5rem, 5vw, 4rem); }
+.historia li { display: grid; grid-template-rows: 14rem auto; }
+.historia-ja { font: 800 clamp(3rem, 4.6vw, 4.2rem)/1.05 var(--titulo); writing-mode: vertical-rl; justify-self: start; color: var(--beni); }
+.historia-cuando { font-weight: 700; color: var(--gris); }
+.historia h3 { font-size: 1.5rem; margin: .2rem 0 .6rem; }
+.historia li p:last-child { max-width: 32rem; }
+
+.cierre { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 2rem 4rem; padding: clamp(3rem, 6vw, 5rem) var(--margen); background: var(--beni-hondo); color: #fff; }
+.cierre-grulla { height: auto; aspect-ratio: 1.35; }
+.cierre p { max-width: 32rem; margin: 1rem 0 1.9rem; font-size: 1.15rem; }

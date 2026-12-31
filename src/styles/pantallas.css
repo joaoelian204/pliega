@@ -1,0 +1,61 @@
+/* ---------- Pantallas ---------- */
+@media (max-width: 1100px) {
+  .historia ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .catalogo { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .portada-mando { flex-wrap: wrap; }
+}
+@media (max-width: 900px) {
+  .leccion { grid-template-columns: minmax(0, 1fr); }
+  .mesa { min-height: 0; height: 62svh; min-height: 27rem; }
+  .mesa > canvas { min-height: 0; }
+  .guia-texto { min-height: 0; justify-content: flex-start; }
+  .hoja { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+  .pie { grid-template-columns: auto minmax(0, 1fr); }
+  .pie nav { grid-column: 1 / -1; }
+}
+@media (max-width: 700px) {
+  body { font-size: 1rem; }
+  .cabecera { flex-wrap: wrap; padding-block: .75rem; gap: .25rem 1rem; }
+  .cabecera nav { order: 3; width: 100%; justify-content: space-between; }
+  .cabecera .boton { padding-inline: .8rem; font-size: .92rem; }
+  .sonido { margin-inline: -.5rem; }
+  .marca { font-size: 1.5rem; }
+  .marca-grulla { width: 2.2rem; height: 2.2rem; }
+  .portada { grid-template: "texto texto" auto "figura ja" minmax(17rem, 40svh) "mando mando" auto / minmax(0, 1fr) auto; gap: 0 .5rem; padding-bottom: 6rem; }
+  .portada-figura { min-height: 0; }
+  .portada-texto { padding-block: 1.25rem .5rem; }
+  .portada-texto > p { font-size: 1.05rem; margin-top: 1rem; }
+  .acciones { margin-top: 1.25rem; }
+  .portada-patron { width: 60rem; right: -26rem; }
+  .portada-mando { padding-right: 0; gap: .6rem 1rem; }
+  .portada-mando .deslizador { flex: 1; }
+  .portada-lista { margin: 0; width: 100%; }
+  .esquina { width: 5rem; height: 5rem; }
+  .hoja { --esquina: 4.5rem; padding-right: var(--margen); padding-bottom: 3rem; }
+  .franja:is(:hover, :focus-visible) .hoja { --esquina: 5.5rem; }
+  .titular-trama .fondo { --velo: linear-gradient(200deg, transparent, var(--gofun) 42%); }
+  .franja .franja-trama { max-width: none; }
+  .hoja .fondo { --velo: linear-gradient(var(--apaga) 9rem, transparent 15rem); }
+  .franja-pasos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; }
+  .gesto { grid-template-columns: 5.5rem minmax(0, 1fr); gap: .4rem 1.1rem; }
+  .gesto > .papel { height: 5.5rem; }
+  .gesto dt i { display: block; margin: 0; }
+  .historia ol { grid-template-columns: minmax(0, 1fr); }
+  .historia li { grid-template: auto / 4.5rem minmax(0, 1fr); gap: 1rem; }
+  .historia { padding-top: 8.5rem; }
+  .historia-ja { font-size: 2.6rem; }
+  .cierre { padding-top: 5rem; }
+  .cierre, .taller-vacio { grid-template-columns: minmax(0, 1fr); }
+  .taller-vacio .papel { max-width: 12rem; }
+  .catalogo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .catalogo > li { aspect-ratio: .86; }
+  .catalogo > .grande { aspect-ratio: 1; }
+  .niveles { width: 100%; justify-content: space-between; }
+  .niveles button { padding-inline: .8rem; }
+  .busca { flex: 1; }
+  .mesa-cabeza { padding-top: .5rem; }
+  .volver { width: 100%; }
+  #pista { display: none; }
+  .mesa-pie .boton { padding-inline: .8rem; }
+  .mandos .boton { padding-inline: .9rem; }
+}

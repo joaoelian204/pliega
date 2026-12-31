@@ -1,0 +1,11 @@
+/* El orden importa: `pantallas` ajusta lo anterior y `movimiento` cierra con el modo sin animación. */
+@import './base.css';
+@import './papel.css';
+@import './estructura.css';
+@import './portada.css';
+@import './inicio.css';
+@import './decoracion.css';
+@import './catalogo.css';
+@import './leccion.css';
+@import './pantallas.css';
+@import './movimiento.css';

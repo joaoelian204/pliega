@@ -1,0 +1,38 @@
+/* ---------- Portada ---------- */
+.portada { margin-top: -1px; position: relative; overflow: hidden; display: grid; grid-template: "texto figura ja" 1fr "mando mando mando" auto / minmax(0, 1fr) minmax(0, 1.1fr) auto; gap: 0 2rem; min-height: min(calc(100svh - 5rem), 54rem); padding: 0 var(--margen) 2rem; background: var(--yamabuki); isolation: isolate; }
+.portada-patron { position: absolute; z-index: -1; right: -14vw; top: 50%; width: max(82vw, 60rem); translate: 0 -50%; color: var(--ai); opacity: .2; }
+.portada-texto { grid-area: texto; align-self: center; padding-block: 2rem; }
+.portada h1 { font-size: clamp(2.9rem, 6.6vw, 6rem); line-height: .98; letter-spacing: -.02em; }
+.portada-texto > p { max-width: 27rem; margin-top: 1.5rem; font-size: 1.2rem; line-height: 1.55; }
+.acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 2rem; }
+.portada-figura { grid-area: figura; position: relative; min-height: 22rem; }
+.portada-figura canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.portada-ja { grid-area: ja; align-self: start; padding-top: 1.5rem; font: 800 clamp(2.6rem, 5vw, 4.6rem)/1 var(--titulo); writing-mode: vertical-rl; }
+.portada-mando { grid-area: mando; display: flex; align-items: center; gap: 1.25rem 1.75rem; padding-right: 8rem; }
+.portada-mando .deslizador { flex: 0 1 30rem; }
+.portada-lista { display: flex; gap: .4rem; margin-left: auto; }
+.portada-lista button { width: 3.5rem; height: 3.5rem; padding: .45rem; transition: background .2s; }
+.portada-lista button:hover { background: rgba(255, 255, 255, .4); }
+.portada-lista button[aria-pressed='true'] { background: var(--gofun); }
+.redondo { flex: none; width: 3.25rem; height: 3.25rem; border-radius: 50%; background: var(--ai); color: #fff; display: grid; place-items: center; }
+.redondo:hover { background: #24386b; }
+.redondo svg { width: 1.4rem; }
+.redondo .i-play { fill: currentColor; }
+.redondo .i-pausa { stroke: currentColor; stroke-width: 3.4; display: none; }
+.redondo[data-anda='true'] .i-play { display: none; }
+.redondo[data-anda='true'] .i-pausa { display: block; }
+/* La hoja amarilla tiene la esquina levantada: asoma el reverso blanco. */
+.esquina { --cara: var(--yamabuki); --reverso: linear-gradient(135deg, #fff 45%, #cdd3de 78%); position: absolute; z-index: 1; cursor: pointer; right: 0; bottom: 0; width: 7.5rem; height: 7.5rem; background: linear-gradient(135deg, transparent 49.8%, var(--gofun) 50%); }
+.esquina::before { content: ''; position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 0 100%); background: linear-gradient(135deg, #fff 20%, #e9ecf1 42%, #cdd3de 50%); transform-origin: 100% 100%; transition: scale .4s var(--sale); }
+.esquina:hover::before { scale: 1.14; }
+.esquina.rota { background: none; }
+.esquina.rota::before { inset: auto 0 0 auto; width: 135%; height: 135%; scale: 1; transition: none; background: var(--gofun); clip-path: var(--corte); }
+
+.deslizador { display: flex; align-items: center; gap: .9rem; font-size: .95rem; font-weight: 700; }
+.deslizador span { white-space: nowrap; }
+input[type='range'] { --avance: 0%; flex: 1; min-width: 0; width: 100%; height: 2.75rem; margin: 0; appearance: none; background: transparent; cursor: grab; }
+input[type='range']:active { cursor: grabbing; }
+input[type='range']::-webkit-slider-runnable-track { height: 3px; background: linear-gradient(90deg, currentColor var(--avance), color-mix(in srgb, currentColor 28%, transparent) var(--avance)); }
+input[type='range']::-moz-range-track { height: 3px; background: linear-gradient(90deg, currentColor var(--avance), color-mix(in srgb, currentColor 28%, transparent) var(--avance)); }
+input[type='range']::-webkit-slider-thumb { appearance: none; width: 1.15rem; height: 1.15rem; margin-top: -.5rem; rotate: 45deg; background: var(--beni); border: 2px solid #fff; }
+input[type='range']::-moz-range-thumb { width: .95rem; height: .95rem; rotate: 45deg; border-radius: 0; background: var(--beni); border: 2px solid #fff; }
