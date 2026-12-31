@@ -45,6 +45,8 @@ export interface Cara {
   hoja: P2[];
   /** Separada de la mesa. */
   aire: boolean;
+  /** Trozo de una solapa curvada. */
+  tira: boolean;
   /** Ancho en píxeles del trazo que tapa la junta con la faceta vecina. */
   costura: number;
   /** Su sombra sobre el papel, si está del lado de quien mira. */
@@ -168,6 +170,7 @@ export function escena(estado: Faceta[], color: string, vista: Vista = PLANA): C
       lleva: (u, v) => pr(en(u, v)),
       hoja: f.hoja,
       aire,
+      tira: !!f.capa,
       // Las capas de encima tapan un poco más, para que no asome el filo de las de abajo.
       costura: f.capa ? 0.2 + 1.1 * (frente ? f.capa : 1 - f.capa) : 0.8,
       sombra: aire && alto < 0 === detras && Math.abs(luz[2]) > 0.25

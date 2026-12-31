@@ -121,9 +121,12 @@ export function dibuja(lienzo: HTMLCanvasElement, fig: Figura, o: Opciones) {
   // Si varias capas comparten borde, solo da sombra la de encima.
   const vistos = new Set<string>();
   const bordes = caras.map(() => [] as [P2, P2][]);
+  // Las tiras de una solapa curvada dan sombra juntas y antes de pintarse: si no, cada una mancha a su vecina.
+  const base = caras.map((_, j) => j);
+  caras.forEach((c, j) => { if (j && c.tira && caras[j - 1].tira) base[j] = base[j - 1]; });
   for (let j = caras.length - 1; j > 0; j--) for (const q of caras[j].cantos) {
     const clave = q.map((v) => `${Math.round(v[0])},${Math.round(v[1])}`).sort().join(' ');
-    if (!vistos.has(clave)) { vistos.add(clave); bordes[j].push(q); }
+    if (!vistos.has(clave)) { vistos.add(clave); bordes[base[j]].push(q); }
   }
   const ultima = caras.findLastIndex((c) => !c.aire);
   caras.forEach((c, j) => {
