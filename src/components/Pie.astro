@@ -7,7 +7,7 @@ import { ruta } from '../lib/ruta.ts';
 <footer class="pie">
   <p class="pie-ja" lang="ja">折り紙</p>
   <p><strong>pliega</strong> es un taller de origami hecho para aprender sin prisa. Tu progreso se guarda solo en este navegador.{process.env.CONTADOR && ' Las visitas se cuentan sin cookies y sin identificar a nadie.'}</p>
-  <nav aria-label="Pie de página">{menu.map(([, texto, a]) => <a href={ruta(a)}>{texto}</a>)}</nav>
+  <nav aria-label="Pie de página">{menu.map(([, texto, a]) => <a href={ruta(a)}>{texto}</a>)}<a href={ruta('/privacidad/')}>Privacidad</a></nav>
   <div class="firma">
     <p>Desarrollado por <strong>{AUTOR.nombre}</strong></p>
     <ul>{AUTOR.perfiles.map((p) => <li><a href={p.url} rel="me noopener" aria-label={`${p.usuario} en ${p.nombre}`}><Red de={p.red} />{p.usuario}</a></li>)}</ul>

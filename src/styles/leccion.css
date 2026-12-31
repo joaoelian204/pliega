@@ -26,7 +26,11 @@
 .guia-paso { font-weight: 700; color: var(--beni); }
 .guia h2 { font-size: clamp(1.8rem, 2.7vw, 2.6rem); margin: .3rem 0 .8rem; }
 .guia-texto p:last-child { max-width: 32rem; min-height: 3.3em; }
-.guia > .enlace { align-self: start; }
+.fin { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1.5rem; }
+.fin[hidden], .opinion[hidden] { display: none; }
+.opinion { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .9rem; }
+.opinion div { display: flex; gap: .9rem; }
+.opinion button { min-width: 2.75rem; min-height: 2.75rem; font-weight: 700; text-decoration: underline; text-underline-offset: .3em; }
 .mandos { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .6rem; }
 .pasos { display: flex; flex-wrap: wrap; gap: .3rem; }
 .pasos li { flex: 0 1 3.6rem; min-width: 2.9rem; }
@@ -60,3 +64,10 @@
 .otras a { display: grid; justify-items: center; gap: .6rem; padding: .9rem; font-weight: 700; text-align: center; text-underline-offset: .3em; background: #eef1f6; }
 .otras a:hover { background: #f9dfa0; }
 .otras .papel { height: 6rem; }
+
+/* ---------- Privacidad ---------- */
+.privacidad { max-width: 46rem; padding: clamp(2rem, 4vw, 3.5rem) var(--margen) 5rem; box-sizing: content-box; }
+.privacidad h1 { font-size: clamp(2.5rem, 5.6vw, 4.75rem); letter-spacing: -.02em; }
+.privacidad h2 { font-size: 1.6rem; margin: 2.25rem 0 .6rem; }
+.privacidad p + p { margin-top: .9rem; }
+.privacidad .privacidad-resumen { margin-top: .9rem; font-size: 1.25rem; }

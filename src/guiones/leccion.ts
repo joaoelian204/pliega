@@ -1,5 +1,6 @@
 import { figura, type Trama } from '../data/figuras.ts';
 import { sobre } from '../lib/color.ts';
+import { cuenta, noSeguir, type Que } from '../lib/cuenta.ts';
 import { dibuja } from '../lib/lienzo.ts';
 import { NOMBRES_TRAMA } from '../lib/tramas.ts';
 import { guarda, lee } from '../lib/progreso.ts';
@@ -22,9 +23,20 @@ let anda = 0;
 const lienzo = $<HTMLCanvasElement>('#lienzo');
 const barra = $<HTMLInputElement>('#posicion');
 const pinta = () => {
-  dibuja(lienzo, f, { posicion: pos, color, trama, vista, guia: true, escala: 0.84 });
+  dibuja(lienzo, f, { posicion: pos, color, trama, vista, guia: true, escala: innerWidth <= 900 ? 0.94 : 0.84 });
   barra.value = String(pos);
   barra.style.setProperty('--avance', `${(pos / n) * 100}%`);
+};
+/** Suma una sola vez por figura y navegador. Sin contador en la página, no hace nada. */
+const opinion = document.querySelector<HTMLElement>('#opinion');
+const contado = new Set<Que>(Array.isArray(previo?.contado) ? previo.contado : []);
+const opinada = () => contado.has('gusto') || contado.has('no-gusto');
+const yaOpino = opinada();
+const suma = (que: Que) => {
+  if (!opinion || contado.has(que)) return;
+  contado.add(que);
+  guarda(f.id, { contado: [...contado] });
+  cuenta(que, f.id);
 };
 const texto = () => {
   const fin = pos >= n - 1e-3;
@@ -36,7 +48,8 @@ const texto = () => {
   $<HTMLButtonElement>('#antes').disabled = pos <= 0;
   $<HTMLButtonElement>('#despues').disabled = fin;
   $('#ver').textContent = anda ? 'Pausar' : fin ? 'Verla otra vez' : 'Ver el doblez';
-  $('#sigue').hidden = !fin;
+  $('#fin').hidden = !fin;
+  if (opinion) opinion.hidden = yaOpino;
   lienzo.setAttribute('aria-label', fin ? `${f.nombre}, terminada` : `${f.nombre}, antes del paso ${i + 1}`);
   document.querySelectorAll<HTMLElement>('[data-paso]').forEach((b) => {
     const p = Number(b.dataset.paso);
@@ -56,6 +69,9 @@ const texto = () => {
 const salva = () => {
   const fin = pos >= n - 1e-3;
   guarda(f.id, { paso: Math.floor(pos + 1e-3), color, trama, ...(fin ? { lista: true } : {}) });
+  if (noSeguir()) return;
+  if (pos > 0) suma('empezo');
+  if (fin) suma('termino');
 };
 const para = () => { cancelAnimationFrame(anda); anda = 0; };
 const cierraPatron = () => { $('#patron').hidden = true; lienzo.classList.remove('tapado'); $('#ver-patron').setAttribute('aria-pressed', 'false'); $('#ver-patron').textContent = 'Ver hoja abierta'; };
@@ -100,6 +116,13 @@ $('#reinicia').addEventListener('click', () => { girada = false; ir(0); });
 document.querySelectorAll<HTMLElement>('[data-paso]').forEach((b) => b.addEventListener('click', () => ir(Number(b.dataset.paso))));
 document.querySelectorAll<HTMLElement>('[data-color]').forEach((b) => b.addEventListener('click', () => { color = b.dataset.color!; pinta(); texto(); salva(); }));
 document.querySelectorAll<HTMLElement>('[data-trama]').forEach((b) => b.addEventListener('click', () => { trama = b.dataset.trama as Trama; pinta(); texto(); salva(); }));
+
+opinion?.querySelectorAll<HTMLElement>('[data-opina]').forEach((b) => b.addEventListener('click', () => {
+  if (opinada()) return;
+  suma(b.dataset.opina as Que);
+  opinion.querySelector('div')!.remove();
+  opinion.querySelector('p')!.textContent = 'Gracias, tu respuesta ayuda a mejorar Pliega.';
+}));
 
 const plano = $('#ver-plano');
 plano.addEventListener('click', () => {

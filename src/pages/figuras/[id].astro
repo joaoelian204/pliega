@@ -30,7 +30,7 @@ const otras = [...nivel.slice(aqui + 1), ...nivel.slice(0, aqui)].slice(0, 6);
   <article class="leccion" data-id={f.id} style={`--fondo:${f.fondo};--texto:${sobre(f.fondo)}`}>
     <section class="mesa" aria-label="Papel">
       <header class="mesa-cabeza">
-        <a class="volver" href={ruta('/figuras/')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7" /></svg>Figuras</a>
+        <a class="volver" href={ruta('/figuras/')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7" /></svg><span>Figuras</span></a>
         <h1>{f.nombre}<span class="solo-lector"> de origami</span></h1>
         <p><span lang="ja">{f.ja}</span> <i lang="ja-Latn">{f.romaji}</i></p>
       </header>
@@ -54,11 +54,19 @@ const otras = [...nivel.slice(aqui + 1), ...nivel.slice(0, aqui)].slice(0, 6);
         <h2 id="titulo">{f.pasos[0].titulo}</h2>
         <p id="ayuda">{f.pasos[0].ayuda}</p>
       </div>
-      <a class="enlace" id="sigue" href={ruta(`/figuras/${sigue.id}/`)} hidden>Siguiente figura: {sigue.nombre.toLowerCase()}</a>
       <div class="mandos">
         <button type="button" class="boton boton-linea" id="antes">Anterior</button>
         <button type="button" class="boton" id="ver">Ver el doblez</button>
         <button type="button" class="boton boton-linea" id="despues">Siguiente</button>
+      </div>
+      <div class="fin" id="fin" hidden>
+        <a class="enlace" id="sigue" href={ruta(`/figuras/${sigue.id}/`)}>Siguiente figura: {sigue.nombre.toLowerCase()}</a>
+        {process.env.CONTADOR && (
+          <div class="opinion" id="opinion">
+            <p role="status">¿Te gustó doblarla?</p>
+            <div><button type="button" data-opina="gusto">Sí</button><button type="button" data-opina="no-gusto">No mucho</button></div>
+          </div>
+        )}
       </div>
       <label class="deslizador"><span>Hoja</span><input type="range" id="posicion" min="0" max={n} step="0.01" value="0" aria-label="Avance del plegado" /><span>Final</span></label>
       <ol class="pasos" aria-label="Pasos">
