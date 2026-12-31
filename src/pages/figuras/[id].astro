@@ -1,0 +1,76 @@
+---
+import Base from '../../layouts/Base.astro';
+import Papel from '../../components/Papel.astro';
+import Patron from '../../components/Patron.astro';
+import Ajustes from '../../components/leccion/Ajustes.astro';
+import PasosEscritos from '../../components/leccion/PasosEscritos.astro';
+import { figuras, type Figura } from '../../data/figuras.ts';
+import { sobre } from '../../lib/color.ts';
+import { deLeccion, deMigas } from '../../lib/datos.ts';
+import { ruta } from '../../lib/ruta.ts';
+export function getStaticPaths() {
+  return figuras.map((f, i) => ({ params: { id: f.id }, props: { f, sigue: figuras[(i + 1) % figuras.length] } }));
+}
+interface Props { f: Figura; sigue: Figura }
+const { f, sigue } = Astro.props;
+const n = f.pasos.length;
+// Las seis siguientes del mismo nivel, dando la vuelta a la lista.
+const nivel = figuras.filter((x) => x.nivel === f.nivel);
+const aqui = nivel.indexOf(f);
+const otras = [...nivel.slice(aqui + 1), ...nivel.slice(0, aqui)].slice(0, 6);
+---
+<Base
+  titulo={`${f.nombre} de origami paso a paso (${f.romaji}) | Pliega`}
+  descripcion={`${f.nombre} de origami en ${n} pasos animados, nivel ${f.nivel.toLowerCase()}. Solo una hoja cuadrada, sin tijeras ni pegamento. ${f.nota}`}
+  seccion="figuras"
+  imagen={f.id}
+  alt={`${f.nombre} de origami`}
+  datos={[deMigas(Astro.site, [['Inicio', '/'], ['Figuras', '/figuras/'], [f.nombre, `/figuras/${f.id}/`]]), deLeccion(Astro.site, f)]}
+>
+  <article class="leccion" data-id={f.id} style={`--fondo:${f.fondo};--texto:${sobre(f.fondo)}`}>
+    <section class="mesa" aria-label="Papel">
+      <header class="mesa-cabeza">
+        <a class="volver" href={ruta('/figuras/')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7" /></svg>Figuras</a>
+        <h1>{f.nombre}<span class="solo-lector"> de origami</span></h1>
+        <p><span lang="ja">{f.ja}</span> <i lang="ja-Latn">{f.romaji}</i></p>
+      </header>
+      <canvas id="lienzo" role="img" aria-label={`${f.nombre}, hoja sin doblar`}></canvas>
+      <div class="mesa-patron" id="patron" hidden>
+        <Patron figura={f} titulo={`Patrón de pliegues: ${f.nombre}`} />
+        <p><svg class="muestra valle" viewBox="0 0 40 4" aria-hidden="true"><path d="M0 2H40" /></svg>valle <svg class="muestra monte" viewBox="0 0 40 4" aria-hidden="true"><path d="M0 2H40" /></svg>monte</p>
+      </div>
+      <div class="mesa-pie">
+        <p id="pista">Arrastra el papel para girarlo</p>
+        <div>
+          <button type="button" class="boton boton-linea" id="ver-plano">Ver de frente</button>
+          <button type="button" class="boton boton-linea" id="ver-patron" aria-pressed="false" aria-controls="patron">Ver hoja abierta</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="guia" aria-label="Instrucciones">
+      <div class="guia-texto" aria-live="polite">
+        <p class="guia-paso" id="cual">Paso 1 de {n}</p>
+        <h2 id="titulo">{f.pasos[0].titulo}</h2>
+        <p id="ayuda">{f.pasos[0].ayuda}</p>
+      </div>
+      <a class="enlace" id="sigue" href={ruta(`/figuras/${sigue.id}/`)} hidden>Siguiente figura: {sigue.nombre.toLowerCase()}</a>
+      <div class="mandos">
+        <button type="button" class="boton boton-linea" id="antes">Anterior</button>
+        <button type="button" class="boton" id="ver">Ver el doblez</button>
+        <button type="button" class="boton boton-linea" id="despues">Siguiente</button>
+      </div>
+      <label class="deslizador"><span>Hoja</span><input type="range" id="posicion" min="0" max={n} step="0.01" value="0" aria-label="Avance del plegado" /><span>Final</span></label>
+      <ol class="pasos" aria-label="Pasos">
+        {Array.from({ length: n + 1 }, (_, i) => (
+          <li><button type="button" data-paso={i} aria-label={i === 0 ? 'Hoja sin doblar' : i === n ? 'Figura terminada' : `Después del paso ${i}`}><Papel figura={f} paso={i} fija={i === 0} /></button></li>
+        ))}
+      </ol>
+      <Ajustes figura={f} />
+      <p class="nota">{f.nota}</p>
+    </section>
+  </article>
+  <PasosEscritos figura={f} otras={otras} />
+</Base>
+
+<script>import '../../guiones/leccion.ts';</script>
