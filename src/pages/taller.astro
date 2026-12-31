@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import Papel from '../components/Papel.astro';
+import { figuras } from '../data/figuras.ts';
+import { sobre } from '../lib/color.ts';
+import { ruta } from '../lib/ruta.ts';
+---
+<Base titulo="Mi taller | Pliega" descripcion="Las figuras que tienes a medias y las que ya terminaste." seccion="taller" oculta>
+  <div class="taller">
+    <header class="taller-cabeza"><h1>Mi taller</h1><p id="resumen">Aquí aparecen las figuras que empieces a doblar.</p></header>
+    <section id="vacio" class="taller-vacio">
+      <Papel figura={figuras[0]} paso={0} color="#f7b90f" />
+      <div><h2>La mesa está limpia</h2><p>Elige una figura y empieza. Al volver, la encontrarás donde la dejaste.</p><a class="boton" href={ruta('/figuras/')}>Elegir una figura</a></div>
+    </section>
+    <section id="medias" hidden><h2>A medio doblar</h2><ul class="catalogo filtrado"></ul></section>
+    <section id="hechas" hidden><h2>Terminadas</h2><ul class="catalogo filtrado"></ul></section>
+    <ul hidden id="piezas">
+      {figuras.map((f) => (
+        <li data-id={f.id} style={`--fondo:${f.fondo};--texto:${sobre(f.fondo)}`}>
+          <a href={ruta(`/figuras/${f.id}/`)}>
+            <span class="pieza-ja" lang="ja" aria-hidden="true">{f.ja}</span>
+            <span class="pieza-dibujo"><Papel figura={f} trama /></span>
+            <span class="pieza-pie"><b>{f.nombre}</b><span data-total={f.pasos.length}>{f.pasos.length} pasos</span></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>
+<script>import '../guiones/taller.ts';</script>
