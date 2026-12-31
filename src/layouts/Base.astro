@@ -16,8 +16,10 @@ interface Props {
   seccion?: Seccion;
   /** Color de la cabecera y de la barra del navegador. */
   cabecera?: string;
-  /** Figura de la imagen que se ve al compartir. */
+  /** Figura de la imagen que se ve al compartir. Sin ella sale la de Pliega. */
   imagen?: string;
+  /** Título y texto al compartir, si no son los de los buscadores. */
+  alCompartir?: { titulo: string; texto: string };
   alt?: string;
   /** No aparece en buscadores. */
   oculta?: boolean;
