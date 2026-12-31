@@ -3,15 +3,25 @@
 .marca { display: flex; align-items: center; gap: .5rem; font: 800 1.75rem/1 var(--titulo); text-decoration: none; margin-right: auto; }
 .marca-grulla { width: 2.75rem; height: 2.75rem; }
 .cabecera nav { display: flex; gap: clamp(1rem, 2.4vw, 2.2rem); }
-.cabecera nav a { padding: .6rem 0; font-weight: 700; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 calc(100% - .3rem) / 0 2px no-repeat; transition: background-size .35s var(--sale); }
+.cabecera nav a { white-space: nowrap; padding: .6rem 0; font-weight: 700; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 calc(100% - .3rem) / 0 2px no-repeat; transition: background-size .35s var(--sale); }
 .cabecera nav a:hover, .cabecera nav a[aria-current] { background-size: 100% 2px; }
 .cabecera .boton { min-height: 2.75rem; }
 .sonido { flex: none; width: 2.75rem; height: 2.75rem; margin-inline: -1.5rem -1rem; display: grid; place-items: center; }
 .sonido svg { width: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .sonido:hover { color: var(--beni-hondo); }
 .sonido[aria-pressed='true'] .mudo, .sonido[aria-pressed='false'] .ondas { display: none; }
+.red { width: 1.35rem; height: 1.35rem; fill: currentColor; }
+.codigo { flex: none; width: 2.75rem; height: 2.75rem; margin-inline: -.75rem -1.5rem; display: grid; place-items: center; }
+.codigo:hover { color: var(--beni-hondo); }
+.codigo + .sonido { margin-left: -1rem; }
 .pie { display: grid; grid-template-columns: auto minmax(0, 34rem) auto; justify-content: space-between; align-items: center; gap: 1.5rem 3rem; padding: 2.5rem var(--margen); background: var(--ai); color: #e6eaf4; font-size: .95rem; }
 .pie-ja { font: 800 1.9rem/1.1 var(--titulo); writing-mode: vertical-rl; color: var(--yamabuki); }
 .pie nav { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
 .pie nav a { padding: .5rem 0; text-underline-offset: .3em; }
+/* La raya es la de un doblez en valle, como en los diagramas. */
+.firma { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 2rem; padding-top: 1.5rem; border-top: 2px dashed rgba(230, 234, 244, .35); }
+.firma ul { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin: 0 auto 0 0; padding: 0; list-style: none; }
+.firma li a { display: flex; align-items: center; gap: .55rem; min-height: 2.75rem; text-underline-offset: .3em; }
+.firma li a:hover { color: var(--yamabuki); }
+.firma .boton { color: var(--ai); }
 .pie :focus-visible { outline-color: var(--yamabuki); }

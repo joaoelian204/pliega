@@ -1,5 +1,6 @@
 /** Datos estructurados (schema.org) para que los buscadores entiendan cada página. */
 import type { Figura } from '../data/figuras.ts';
+import { AUTOR } from '../data/autor.ts';
 import { ruta } from './ruta.ts';
 
 type Datos = Record<string, unknown>;
@@ -8,6 +9,7 @@ export const enlace = (sitio: URL | undefined, r: string) => (sitio ? new URL(ru
 
 export const deSitio = (sitio?: URL): Datos => ({
   '@type': 'WebSite', name: 'Pliega', url: enlace(sitio, '/'), inLanguage: 'es', description: 'Taller de origami en español, con figuras animadas paso a paso.',
+  author: { '@type': 'Person', name: AUTOR.nombre, sameAs: AUTOR.perfiles.map((p) => p.url) },
 });
 
 export const deMigas = (sitio: URL | undefined, migas: [string, string][]): Datos => ({

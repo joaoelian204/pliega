@@ -1,5 +1,7 @@
 ---
 /** Marca, menú, sonido y acceso a la figura a medias. */
+import Red from './Red.astro';
+import { CODIGO } from '../data/autor.ts';
 import Papel from './Papel.astro';
 import { figura } from '../data/figuras.ts';
 import { menu, type Seccion } from '../data/menu.ts';
@@ -15,6 +17,7 @@ const { seccion } = Astro.props;
   <nav aria-label="Principal">
     {menu.map(([id, texto, a]) => <a href={ruta(a)} aria-current={seccion === id ? 'page' : undefined}>{texto}</a>)}
   </nav>
+  <a class="codigo" href={CODIGO} aria-label="Ver el código en GitHub" title="Ver el código"><Red de="github" /></a>
   <button class="sonido" id="sonido" type="button" aria-label="Sonido al pulsar" aria-pressed="true">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" /><path class="ondas" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /><path class="mudo" d="M16 9.5l5 5M21 9.5l-5 5" /></svg>
   </button>

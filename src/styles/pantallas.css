@@ -5,6 +5,8 @@
   .portada-mando { flex-wrap: wrap; }
 }
 @media (max-width: 900px) {
+  .codigo { display: none; } /* el pie ya lleva al código */
+  .codigo + .sonido { margin-left: -1.5rem; }
   .leccion { grid-template-columns: minmax(0, 1fr); }
   .mesa { min-height: 0; height: 62svh; min-height: 27rem; }
   .mesa > canvas { min-height: 0; }
@@ -18,7 +20,7 @@
   .cabecera { flex-wrap: wrap; padding-block: .75rem; gap: .25rem 1rem; }
   .cabecera nav { order: 3; width: 100%; justify-content: space-between; }
   .cabecera .boton { padding-inline: .8rem; font-size: .92rem; }
-  .sonido { margin-inline: -.5rem; }
+  .sonido, .codigo + .sonido { margin-inline: -.5rem; }
   .marca { font-size: 1.5rem; }
   .marca-grulla { width: 2.2rem; height: 2.2rem; }
   .portada { grid-template: "texto texto" auto "figura ja" minmax(17rem, 40svh) "mando mando" auto / minmax(0, 1fr) auto; gap: 0 .5rem; padding-bottom: 6rem; }
