@@ -10,9 +10,9 @@
 [![TypeScript 6](https://img.shields.io/badge/TypeScript-6-17264b?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-c9283e)](LICENSE)
 
-**Un taller de origami en español donde el papel se dobla de verdad, paso a paso, en tu navegador.**
+**Un taller de origami en español e inglés donde el papel se dobla de verdad, paso a paso, en tu navegador.**
 
-### [Probar la demo en vivo](https://pliega.pages.dev)
+### [Probar la demo en vivo](https://pliega.pages.dev) · [In English](https://pliega.pages.dev/en/)
 
 [Ver las 54 figuras](https://pliega.pages.dev/figuras/) · [Doblar una grulla](https://pliega.pages.dev/figuras/grulla/) · [Descargar el código](https://github.com/joaoelian204/pliega/archive/refs/heads/main.zip)
 
@@ -95,11 +95,12 @@ src/
 │   ├── figuras/    las figuras, agrupadas por nivel
 │   ├── bases.ts    bases tradicionales que comparten varias figuras
 │   ├── figuras.ts  catálogo completo
+│   ├── ingles.ts   nombres y pasos en inglés
 │   └── pliegues.ts vocabulario para describir dobleces
 ├── guiones/        lo que se ejecuta en el navegador, uno por página
 ├── layouts/        armazón común
 ├── lib/            motor de plegado, dibujo, sonido, SEO y progreso
-├── pages/          inicio, catálogo, lecciones, taller, sitemap e imágenes
+├── pages/          en `[...idioma]`, las que salen en español y en inglés (/en/): inicio, catálogo, lecciones, taller, sitemap e imágenes
 └── styles/         estilos por zona
 ```
 
@@ -127,7 +128,10 @@ Añádela en el archivo de su nivel, dentro de `src/data/figuras/`:
 2. Ejecuta `npm test`. Si un doblez es imposible, dice en qué paso se rasga el papel.
 3. Pruébala con papel: el motor no detecta capas que se atraviesan.
 4. Si usas kanji nuevos, ejecuta `bash herramientas/fuentes.sh`.
-5. Al cambiar el número de figuras, revisa las piezas grandes en `src/pages/figuras/index.astro`.
+5. Al cambiar el número de figuras, revisa las piezas grandes en `src/pages/[...idioma]/figuras/index.astro`.
+6. Traduce su nombre, su nota y sus pasos en `src/data/ingles.ts`. Si falta algo, `npm test` lo dice.
+
+El resto de los textos lleva los dos idiomas juntos, donde se usan: `t('Hoja', 'Sheet')`.
 
 ## Publicar tu copia
 

@@ -1,7 +1,7 @@
 {
   "name": "pliega",
   "private": true,
-  "description": "Taller de origami en español: 54 figuras que se doblan paso a paso en el navegador",
+  "description": "Taller de origami en español e inglés: 54 figuras que se doblan paso a paso en el navegador",
   "license": "MIT",
   "homepage": "https://pliega.pages.dev",
   "repository": { "type": "git", "url": "git+https://github.com/joaoelian204/pliega.git" },
