@@ -1,5 +1,7 @@
 /** Progreso guardado en este navegador. */
-export interface Avance { paso: number; lista?: boolean; color?: string; trama?: string }
+import type { Que } from './cuenta.ts';
+
+export interface Avance { paso: number; lista?: boolean; color?: string; trama?: string; /** Lo que ya se sumó, para no repetirlo. */ contado?: Que[] }
 export interface Progreso { ultima?: string; figuras: Record<string, Avance> }
 const CLAVE = 'pliega-progreso-v3';
 

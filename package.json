@@ -15,7 +15,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "node --test pruebas/figuras.test.ts"
+    "test": "node --test pruebas/*.test.ts"
   },
   "dependencies": {
     "astro": "^7.5.5",

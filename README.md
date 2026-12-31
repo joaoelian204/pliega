@@ -139,6 +139,7 @@ SITIO=https://midominio.com npm run build
 
 - Para una subcarpeta, añade `BASE=/pliega`.
 - Para contar visitas con Cloudflare Web Analytics, sin cookies, pon la clave pública de tu sitio en `CONTADOR`. Sin ella no se carga nada.
+- Con `CONTADOR`, la lección también suma figuras empezadas, terminadas y respuestas a «¿Te gustó?». Son totales por día en una base D1 de Cloudflare: créala con `herramientas/totales.sql` y enlázala al proyecto de Pages con el nombre `TOTALES`.
 - Las cabeceras de seguridad están en `protecciones.json`.
 
 ## Participar
