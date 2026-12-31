@@ -103,7 +103,7 @@ export const facilesAnimales: Figura[] = [
   {
     id: 'ranita', nombre: 'Cara de rana', ja: '蛙の顔', romaji: 'kaeru no kao', nivel: 'Fácil',
     color: '#5da345', fondo: '#f9c8d2', trama: 'liso', forma: 'rombo', cara: 1,
-    nota: 'Kaeru es «rana» y también «volver»: se lleva una en la cartera para que el dinero vuelva.',
+    nota: 'Kaeru es «rana» y «volver»: en la cartera, llama al dinero de vuelta.',
     pasos: [
       mitad,
       paso('Levanta las dos esquinas.', 'Asoman por arriba: serán los ojos.', par([-46, 54], [-64, 0], [-100, 0])),
