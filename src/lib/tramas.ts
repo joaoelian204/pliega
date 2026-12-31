@@ -53,12 +53,12 @@ export const TRAMAS: Record<Exclude<Trama, 'liso'>, Dibujo> = {
   ichimatsu: { w: 20, h: 20, d: 'M0 0L10 0L10 10L0 10zM10 10L20 10L20 20L10 20z', modo: 'relleno' },
   yagasuri: { w: 20, h: 24, d: 'M0 0L5 6L5 18L0 12zM10 0L5 6L5 18L10 12zM10 12L15 6L15 18L10 24zM20 12L15 6L15 18L20 24z', modo: 'relleno' },
 };
-export const NOMBRES_TRAMA: Record<Trama, [string, string, string]> = {
-  liso: ['Liso', '無地', 'sin dibujo'],
-  asanoha: ['Asanoha', '麻の葉', 'hoja de cáñamo'],
-  seigaiha: ['Seigaiha', '青海波', 'olas del mar'],
-  shippo: ['Shippō', '七宝', 'siete tesoros'],
-  ichimatsu: ['Ichimatsu', '市松', 'damero'],
-  yagasuri: ['Yagasuri', '矢絣', 'plumas de flecha'],
+export const NOMBRES_TRAMA: Record<Trama, [string, string, string, string, string]> = {
+  liso: ['Liso', '無地', 'sin dibujo', 'Plain', 'no pattern'],
+  asanoha: ['Asanoha', '麻の葉', 'hoja de cáñamo', 'Asanoha', 'hemp leaf'],
+  seigaiha: ['Seigaiha', '青海波', 'olas del mar', 'Seigaiha', 'sea waves'],
+  shippo: ['Shippō', '七宝', 'siete tesoros', 'Shippō', 'seven treasures'],
+  ichimatsu: ['Ichimatsu', '市松', 'damero', 'Ichimatsu', 'checkerboard'],
+  yagasuri: ['Yagasuri', '矢絣', 'plumas de flecha', 'Yagasuri', 'arrow feathers'],
 };
 export const tintaTrama = (color: string) => (luminancia(color) > 0.6 ? 'rgba(23,38,75,.24)' : 'rgba(255,255,255,.38)');

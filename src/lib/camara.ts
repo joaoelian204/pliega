@@ -1,6 +1,7 @@
 /** Desde dónde se mira el papel, hacia dónde va cada doblez y cuánto tarda. */
 import type { Figura, Paso } from '../data/pliegues.ts';
 import type { Vista } from './escena.ts';
+import { habla, type Idioma } from './idioma.ts';
 import { type Accion, movimientos, normal, type P2, reloj } from './motor.ts';
 
 export const INCLINADA: Vista = { pitch: 0.3, yaw: -0.16 };
@@ -45,14 +46,15 @@ export function vistaDe(f: Figura, pos: number): Vista {
 export const dura = (p: Paso) => 700 + 2100 * movimientos(p.ops);
 
 /** Hacia dónde se dobla, en palabras. */
-export function sentido(p: Paso): string {
+export function sentido(p: Paso, idioma: Idioma = 'es'): string {
+  const { t } = habla(idioma);
   const ops = p.ops.flat();
   const hay = (s: string) => ops.some((op) => op.tipo === 'pliegue' && op.sentido === s);
   const va = [
-    ops.some((op) => op.tipo === 'vuelta') && 'dale la vuelta',
-    hay('dentro') && 'hacia dentro',
-    hay('valle') && 'hacia delante',
-    hay('monte') && 'hacia atrás',
+    ops.some((op) => op.tipo === 'vuelta') && t('dale la vuelta', 'turn it over'),
+    hay('dentro') && t('hacia dentro', 'inside'),
+    hay('valle') && t('hacia delante', 'toward you'),
+    hay('monte') && t('hacia atrás', 'behind'),
   ].filter((x): x is string => !!x);
-  return va.length < 2 ? va.join('') : `${va.slice(0, -1).join(', ')} y ${va.at(-1)}`;
+  return va.length < 2 ? va.join('') : `${va.slice(0, -1).join(', ')} ${t('y', 'and')} ${va.at(-1)}`;
 }

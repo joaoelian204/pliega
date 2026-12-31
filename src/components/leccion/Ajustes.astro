@@ -2,28 +2,32 @@
 /** Color y trama del papel, y velocidad de la animación. */
 import type { Figura, Trama } from '../../data/figuras.ts';
 import { PAPELES } from '../../lib/color.ts';
+import { deUrl } from '../../lib/idioma.ts';
 import { NOMBRES_TRAMA, TRAMAS } from '../../lib/tramas.ts';
 interface Props { figura: Figura }
 const { figura: f } = Astro.props;
-const colores = PAPELES.some((p) => p[2] === f.color) ? PAPELES : [['Original', '', f.color] as [string, string, string], ...PAPELES];
+const { t: di } = deUrl(Astro.url);
+const colores: typeof PAPELES = PAPELES.some((p) => p[2] === f.color) ? PAPELES : [['Original', '', f.color, 'Original'], ...PAPELES];
+const comoSeLlama = (t: Trama) => { const [es, , dibujo, en, drawing] = NOMBRES_TRAMA[t]; return di([es, dibujo], [en, drawing]); };
 const tramas = Object.keys(NOMBRES_TRAMA) as Trama[];
 ---
 <div class="ajustes">
   <fieldset>
-    <legend>Papel: <span id="color-nombre"></span></legend>
+    <legend>{di('Papel', 'Paper')}: <span id="color-nombre"></span></legend>
     <div class="colores">
-      {colores.map(([nombre, ja, hex]) => (
-        <button type="button" data-color={hex} data-nombre={nombre} aria-label={nombre} title={ja ? `${nombre} ${ja}` : nombre} aria-pressed="false" style={`--c:${hex}`}></button>
-      ))}
+      {colores.map(([es, ja, hex, en]) => {
+        const nombre = di(es, en);
+        return <button type="button" data-color={hex} data-nombre={nombre} aria-label={nombre} title={ja ? `${nombre} ${ja}` : nombre} aria-pressed="false" style={`--c:${hex}`}></button>;
+      })}
     </div>
   </fieldset>
   <fieldset>
-    <legend>Trama: <span id="trama-nombre"></span></legend>
+    <legend>{di('Trama', 'Pattern')}: <span id="trama-nombre"></span></legend>
     <div class="tramas">
       {tramas.map((t) => {
         const d = t === 'liso' ? null : TRAMAS[t];
         return (
-          <button type="button" data-trama={t} aria-label={`${NOMBRES_TRAMA[t][0]}, ${NOMBRES_TRAMA[t][2]}`} title={`${NOMBRES_TRAMA[t][0]} ${NOMBRES_TRAMA[t][1]}`} aria-pressed="false">
+          <button type="button" data-trama={t} aria-label={comoSeLlama(t).join(', ')} title={`${comoSeLlama(t)[0]} ${NOMBRES_TRAMA[t][1]}`} aria-pressed="false">
             <svg viewBox="0 0 44 44" aria-hidden="true">
               {d && <defs><pattern id={`m-${t}`} width={d.w} height={d.h} patternUnits="userSpaceOnUse"><path d={d.d} fill={d.modo === 'relleno' ? 'currentColor' : 'none'} stroke={d.modo === 'trazo' ? 'currentColor' : 'none'} stroke-width="1.1" /></pattern></defs>}
               {d && <rect width="44" height="44" fill={`url(#m-${t})`} />}
@@ -34,7 +38,7 @@ const tramas = Object.keys(NOMBRES_TRAMA) as Trama[];
     </div>
   </fieldset>
   <div class="extras">
-    <label class="casilla"><input type="checkbox" id="lento" /> Más despacio</label>
-    <button type="button" class="enlace" id="reinicia">Empezar de nuevo</button>
+    <label class="casilla"><input type="checkbox" id="lento" /> {di('Más despacio', 'Slower')}</label>
+    <button type="button" class="enlace" id="reinicia">{di('Empezar de nuevo', 'Start over')}</button>
   </div>
 </div>

@@ -17,12 +17,13 @@ export const sobre = (fondo: string) => (contraste(fondo, TINTA) >= contraste(fo
 export const matiz = (hex: string, k: number) =>
   '#' + rgb(hex).map((v) => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k).toString(16).padStart(2, '0')).join('');
 
-export const PAPELES: [string, string, string][] = [
-  ['Rojo beni', '紅', '#c9283e'],
-  ['Amarillo yamabuki', '山吹', '#f2ac12'],
-  ['Verde moegi', '萌黄', '#7da53a'],
-  ['Azul asagi', '浅葱', '#1b8a96'],
-  ['Índigo ai', '藍', '#22407c'],
-  ['Glicina fuji', '藤', '#8568b8'],
-  ['Cerezo sakura', '桜', '#ee8fa2'],
+/** Nombre en español, en japonés, color y nombre en inglés. */
+export const PAPELES: [string, string, string, string][] = [
+  ['Rojo beni', '紅', '#c9283e', 'Beni red'],
+  ['Amarillo yamabuki', '山吹', '#f2ac12', 'Yamabuki yellow'],
+  ['Verde moegi', '萌黄', '#7da53a', 'Moegi green'],
+  ['Azul asagi', '浅葱', '#1b8a96', 'Asagi blue'],
+  ['Índigo ai', '藍', '#22407c', 'Ai indigo'],
+  ['Glicina fuji', '藤', '#8568b8', 'Fuji wisteria'],
+  ['Cerezo sakura', '桜', '#ee8fa2', 'Sakura pink'],
 ];
