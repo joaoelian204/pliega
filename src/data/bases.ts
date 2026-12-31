@@ -54,7 +54,12 @@ export const baseRana = [
     [recta([0, 0], [0, 10], [50, 0], 'valle', { solo: pag(6) }), recta([0, 0], [0, 10], [-50, 0], 'monte', { solo: pag(2) })]),
   paso('Levanta los cuatro pétalos.', 'En cada cara, lleva los bordes de abajo al centro y sube el borde suelto. Es la base de rana.',
     [
-      ...cada((e, solo) => ({ tipo: 'marca', p: e([70.71, 0]), q: e([0, 70.71]), solo: y(solo, externa) })),
+      ...cada((e, solo, s) => {
+        // El sentido de la marca decide qué trozo queda más afuera: tiene que ser el del borde, que es el que se ve.
+        const [a, b] = [e([70.71, 0]), e([0, 70.71])];
+        const [p, q] = (s === 'encima') === a[0] < 0 ? [b, a] : [a, b];
+        return { tipo: 'marca', p, q, solo: y(solo, externa) };
+      }),
       ...cada((e, solo, s) => recta([0, 0], e([29.29, 70.71]), e([0, 50]), s, { solo: y(solo, externa, lejos(62)) })),
     ],
     cada((e, solo, s) => recta([0, 100], e(S), e([29.29, 70.71]), s, { solo })),
