@@ -24,7 +24,7 @@
 
 Aprender origami con dibujos fijos cuesta: entre un paso y el siguiente falta justo lo que hacen las manos. Pliega enseña ese movimiento. Pones una hoja cuadrada en la mesa, miras cómo se dobla en la pantalla, lo repites y sigues cuando quieras.
 
-- **Cada doblez en movimiento.** Avanza, retrocede, ve más despacio o gira el papel con el dedo.
+- **Cada doblez en movimiento.** Se ve si el papel va hacia delante o hacia atrás. Avanza, retrocede, ve más despacio o gira la figura por todos sus lados con el dedo.
 - **54 figuras por dificultad.** 27 fáciles, 19 medias y 8 difíciles, de la cara de zorro a la grulla, la rana y el lirio.
 - **Una sola hoja, sin cortes ni pegamento.** Las pruebas comprueban que el papel nunca se rasga.
 - **Tu papel.** Siete colores, además del original, y tramas japonesas como asanoha o seigaiha.
