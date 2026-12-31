@@ -1,10 +1,12 @@
 ---
 /** Todo lo que leen los buscadores y las redes al compartir un enlace. */
 import { enlace } from '../lib/datos.ts';
+import { deUrl, IDIOMAS } from '../lib/idioma.ts';
 interface Props { titulo: string; descripcion: string; imagen?: string; alt?: string; alCompartir?: { titulo: string; texto: string }; oculta?: boolean; datos?: Record<string, unknown>[] }
-const { titulo, descripcion, imagen, alt = 'Pliega: una grulla roja de origami sobre fondo amarillo', oculta = false, datos = [], alCompartir = { titulo, texto: descripcion } } = Astro.props;
+const { t, limpia } = deUrl(Astro.url);
+const { titulo, descripcion, imagen, alt = t('Pliega: una grulla roja de origami sobre fondo amarillo', 'Pliega: a red origami crane on a yellow background'), oculta = false, datos = [], alCompartir = { titulo, texto: descripcion } } = Astro.props;
 const canonica = Astro.site && !oculta ? new URL(Astro.url.pathname, Astro.site).href : undefined;
-const foto = enlace(Astro.site, imagen ? `/og/${imagen}.png` : '/compartir.png');
+const foto = enlace(Astro.site, imagen ? `/og/${imagen}.png` : t('/compartir.png', '/compartir-en.png'));
 // `<` se escapa para que ningún texto pueda cerrar la etiqueta.
 const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': datos }).replace(/</g, '\\u003c');
 ---
@@ -12,9 +14,11 @@ const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': datos 
 <meta name="description" content={descripcion} />
 <meta name="robots" content={oculta ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
 {canonica && <link rel="canonical" href={canonica} />}
+{canonica && IDIOMAS.map((i) => <link rel="alternate" hreflang={i} href={enlace(Astro.site, limpia, i)} />)}
+{canonica && <link rel="alternate" hreflang="x-default" href={enlace(Astro.site, limpia, 'en')} />}
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Pliega" />
-<meta property="og:locale" content="es_ES" />
+<meta property="og:locale" content={t('es_ES', 'en_US')} />
 <meta property="og:title" content={alCompartir.titulo} />
 <meta property="og:description" content={alCompartir.texto} />
 {canonica && <meta property="og:url" content={canonica} />}

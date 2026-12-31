@@ -2,6 +2,7 @@ import { figura, type Trama } from '../data/figuras.ts';
 import { sobre } from '../lib/color.ts';
 import { cuenta, noSeguir, type Que } from '../lib/cuenta.ts';
 import { DETRAS, dura, entre, sentido, vistaDe } from '../lib/camara.ts';
+import { dePagina } from '../lib/idioma.ts';
 import { porDetras, type Vista } from '../lib/escena.ts';
 import { dibuja } from '../lib/lienzo.ts';
 import { NOMBRES_TRAMA } from '../lib/tramas.ts';
@@ -10,6 +11,10 @@ import { guarda, lee } from '../lib/progreso.ts';
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const f = figura($('.leccion').dataset.id!)!;
 const n = f.pasos.length;
+const { idioma, t: di } = dePagina();
+const nombre = $('.leccion').dataset.nombre!;
+/** Los textos ya están escritos en la página, en su idioma. */
+const escrito = (i: number, que: 'h3' | 'p') => $(`#paso-${i + 1} ${que}`).textContent!;
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const previo = lee().figuras[f.id];
 const hex = /^#[0-9a-f]{6}$/i;
@@ -33,10 +38,10 @@ const pinta = () => {
   if (u >= 1) giro = null;
   // Si el papel también se mueve, ya hay quien pide el siguiente cuadro.
   if (giro && !anda) requestAnimationFrame(pinta);
-  rotulo('#ver-plano', deFrente(meta) ? 'Ver inclinada' : 'Ver de frente');
-  rotulo('#lado', porDetras(vista) ? 'Parte de atrás' : 'Parte de delante');
+  rotulo('#ver-plano', deFrente(meta) ? di('Ver inclinada', 'Tilted view') : di('Ver de frente', 'Flat view'));
+  rotulo('#lado', porDetras(vista) ? di('Parte de atrás', 'Back side') : di('Parte de delante', 'Front side'));
   $('#lado').toggleAttribute('data-detras', porDetras(vista));
-  rotulo('#ver-detras', porDetras(meta) ? 'Ver por delante' : 'Ver por detrás');
+  rotulo('#ver-detras', porDetras(meta) ? di('Ver por delante', 'See the front') : di('Ver por detrás', 'See the back'));
   dibuja(lienzo, f, { posicion: pos, color, trama, vista, guia: true, escala: innerWidth <= 900 ? 0.94 : 0.84 });
   barra.value = String(pos);
   barra.style.setProperty('--avance', `${(pos / n) * 100}%`);
@@ -63,16 +68,16 @@ const suma = (que: Que) => {
 const texto = () => {
   const fin = pos >= n - 1e-3;
   const i = Math.min(n - 1, Math.floor(pos + 1e-3));
-  const hacia = sentido(f.pasos[i]);
-  rotulo('#cual', fin ? 'Figura terminada' : `Paso ${i + 1} de ${n}${hacia ? ` · ${hacia}` : ''}`);
-  rotulo('#titulo', fin ? '¡Lo conseguiste!' : f.pasos[i].titulo);
-  rotulo('#ayuda', fin ? `Una hoja, tus manos y ${n} pasos.${f.trazos ? ' Dibuja los detalles con un lápiz.' : ''}` : f.pasos[i].ayuda);
+  const hacia = sentido(f.pasos[i], idioma);
+  rotulo('#cual', fin ? di('Figura terminada', 'Finished model') : `${di(`Paso ${i + 1} de ${n}`, `Step ${i + 1} of ${n}`)}${hacia ? ` · ${hacia}` : ''}`);
+  rotulo('#titulo', fin ? di('¡Lo conseguiste!', 'You did it!') : escrito(i, 'h3'));
+  rotulo('#ayuda', fin ? di(`Una hoja, tus manos y ${n} pasos.`, `One sheet, your hands and ${n} steps.`) + (f.trazos ? di(' Dibuja los detalles con un lápiz.', ' Draw the details with a pencil.') : '') : escrito(i, 'p'));
   $<HTMLButtonElement>('#antes').disabled = pos <= 0;
   $<HTMLButtonElement>('#despues').disabled = fin;
-  $('#ver').textContent = anda ? 'Pausar' : fin ? 'Verla otra vez' : 'Ver el doblez';
+  $('#ver').textContent = anda ? di('Pausar', 'Pause') : fin ? di('Verla otra vez', 'Replay') : di('Ver el doblez', 'Watch');
   $('#fin').hidden = !fin;
   if (opinion) opinion.hidden = yaOpino;
-  lienzo.setAttribute('aria-label', fin ? `${f.nombre}, terminada` : `${f.nombre}, antes del paso ${i + 1}`);
+  lienzo.setAttribute('aria-label', fin ? di(`${nombre}, terminada`, `${nombre}, finished`) : di(`${nombre}, antes del paso ${i + 1}`, `${nombre}, before step ${i + 1}`));
   document.querySelectorAll<HTMLElement>('[data-paso]').forEach((b) => {
     const p = Number(b.dataset.paso);
     b.toggleAttribute('data-hecho', p < pos - 1e-3);
@@ -83,8 +88,11 @@ const texto = () => {
     b.setAttribute('aria-pressed', String(si));
     if (si) $('#color-nombre').textContent = b.dataset.nombre!;
   });
-  document.querySelectorAll<HTMLElement>('[data-trama]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.trama === trama)));
-  $('#trama-nombre').textContent = `${NOMBRES_TRAMA[trama][0]}, ${NOMBRES_TRAMA[trama][2]}`;
+  document.querySelectorAll<HTMLElement>('[data-trama]').forEach((b) => {
+    const si = b.dataset.trama === trama;
+    b.setAttribute('aria-pressed', String(si));
+    if (si) $('#trama-nombre').textContent = b.getAttribute('aria-label');
+  });
   $('.tramas').style.setProperty('--c', color);
   $('.tramas').style.color = sobre(color);
 };
@@ -96,7 +104,7 @@ const salva = () => {
   if (fin) suma('termino');
 };
 const para = () => { cancelAnimationFrame(anda); anda = 0; };
-const cierraPatron = () => { $('#patron').hidden = true; lienzo.classList.remove('tapado'); $('#ver-patron').setAttribute('aria-pressed', 'false'); $('#ver-patron').textContent = 'Ver hoja abierta'; };
+const cierraPatron = () => { $('#patron').hidden = true; lienzo.classList.remove('tapado'); $('#ver-patron').setAttribute('aria-pressed', 'false'); $('#ver-patron').textContent = di('Ver hoja abierta', 'Crease pattern'); };
 
 /** Lleva la posición a un destino al ritmo de cada paso, para poder seguirlo con las manos. */
 function anima(hasta: number, prisa = 1) {
@@ -144,7 +152,7 @@ opinion?.querySelectorAll<HTMLElement>('[data-opina]').forEach((b) => b.addEvent
   if (opinada()) return;
   suma(b.dataset.opina as Que);
   opinion.querySelector('div')!.remove();
-  opinion.querySelector('p')!.textContent = 'Gracias, tu respuesta ayuda a mejorar Pliega.';
+  opinion.querySelector('p')!.textContent = di('Gracias, tu respuesta ayuda a mejorar Pliega.', 'Thank you, your answer helps improve Pliega.');
 }));
 
 const plano = $('#ver-plano');
@@ -155,7 +163,7 @@ $('#ver-patron').addEventListener('click', () => {
   if (!$('#patron').hidden) { cierraPatron(); return; }
   para(); texto();
   $('#patron').hidden = false; lienzo.classList.add('tapado');
-  $('#ver-patron').setAttribute('aria-pressed', 'true'); $('#ver-patron').textContent = 'Ver figura';
+  $('#ver-patron').setAttribute('aria-pressed', 'true'); $('#ver-patron').textContent = di('Ver figura', 'See the model');
 });
 
 let toma: [number, number, number, number] | null = null;

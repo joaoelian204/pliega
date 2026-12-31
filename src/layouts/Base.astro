@@ -7,8 +7,9 @@ import Cabecera from '../components/Cabecera.astro';
 import Pie from '../components/Pie.astro';
 import Seo from '../components/Seo.astro';
 import Visitas from '../components/Visitas.astro';
-import { figuras } from '../data/figuras.ts';
+import { figurasDe } from '../data/traducidas.ts';
 import type { Seccion } from '../data/menu.ts';
+import { deUrl } from '../lib/idioma.ts';
 import { ruta } from '../lib/ruta.ts';
 interface Props {
   titulo: string;
@@ -26,10 +27,11 @@ interface Props {
   datos?: Record<string, unknown>[];
 }
 const { seccion, cabecera = '#fbfcfa', ...seo } = Astro.props;
-const nombres = JSON.stringify(Object.fromEntries(figuras.map((f) => [f.id, f.nombre])));
+const { idioma, t } = deUrl(Astro.url);
+const nombres = JSON.stringify(Object.fromEntries(figurasDe(idioma).map((f) => [f.id, f.nombre])));
 ---
 <!doctype html>
-<html lang="es">
+<html lang={idioma}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -39,7 +41,7 @@ const nombres = JSON.stringify(Object.fromEntries(figuras.map((f) => [f.id, f.no
     <Seo {...seo} />
   </head>
   <body style={`--cabecera:${cabecera}`}>
-    <a class="saltar" href="#contenido">Ir al contenido</a>
+    <a class="saltar" href="#contenido">{t('Ir al contenido', 'Skip to content')}</a>
     <Cabecera seccion={seccion} />
     <main id="contenido"><slot /></main>
     <Pie />

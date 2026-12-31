@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+import { CODIGO } from '../../data/autor.ts';
+import { deUrl, enCadaIdioma } from '../../lib/idioma.ts';
+export const getStaticPaths = enCadaIdioma;
+const { idioma, t } = deUrl(Astro.url);
+const cuenta = !!process.env.CONTADOR;
+---
+<Base
+  titulo={t('Privacidad | Pliega', 'Privacy | Pliega')}
+  descripcion={t('Qué guarda Pliega y qué cuenta: sin cuentas, sin cookies y sin datos personales.', 'What Pliega stores and what it counts: no accounts, no cookies and no personal data.')}
+>
+  {idioma === 'es' ? (
+  <article class="privacidad">
+    <h1>Privacidad</h1>
+    <p class="privacidad-resumen">Pliega no te pide cuenta, nombre ni correo, y no usa cookies.</p>
+    <h2>Lo que se queda contigo</h2>
+    <p>Tu navegador recuerda por qué paso vas, el papel que elegiste, si quieres sonido y si ya opinaste de una figura. Eso no sale de tu equipo como historial: si borras los datos de esta página en tu navegador, desaparece.</p>
+    {cuenta && (
+      <Fragment>
+        <h2>Lo que se cuenta</h2>
+        <p>Para saber si Pliega gusta y qué mejorar, se suman totales por día: cuántas veces se empieza y se termina cada figura, y las respuestas a «¿Te gustó?». No se guarda quién fue. Si tu navegador pide que no te sigan, lo que empiezas y terminas no se suma; tu opinión, solo si pulsas una respuesta.</p>
+        <p>Las visitas las cuenta <a href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a>, sin cookies: página, país, tipo de navegador y equipo, y desde qué sitio llegaste.</p>
+        <h2>Quién más interviene</h2>
+        <p>La página está alojada en Cloudflare, que recibe tu dirección de internet para poder mostrártela, como hace cualquier alojamiento. No hay publicidad ni se venden datos.</p>
+      </Fragment>
+    )}
+    <h2>Preguntas</h2>
+    <p>El código es público y puedes comprobar todo esto. Si algo no queda claro, <a href={`${CODIGO}/issues`}>escríbelo en GitHub</a>.</p>
+  </article>
+  ) : (
+  <article class="privacidad">
+    <h1>Privacy</h1>
+    <p class="privacidad-resumen">Pliega doesn’t ask for an account, a name or an email, and it doesn’t use cookies.</p>
+    <h2>What stays with you</h2>
+    <p>Your browser remembers which step you are on, the paper you chose, whether you want sound and whether you have already rated a model. That never leaves your device as a history: if you clear this site’s data in your browser, it is gone.</p>
+    {cuenta && (
+      <Fragment>
+        <h2>What is counted</h2>
+        <p>To know whether people like Pliega and what to improve, daily totals are added up: how many times each model is started and finished, and the answers to “Did you enjoy folding it?”. Who it was is not stored. If your browser asks not to be tracked, what you start and finish is not counted; your opinion is, only if you press an answer.</p>
+        <p>Visits are counted by <a href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a>, without cookies: page, country, type of browser and device, and the site you came from.</p>
+        <h2>Who else is involved</h2>
+        <p>The site is hosted on Cloudflare, which receives your internet address in order to show it to you, as any host does. There are no ads and no data is sold.</p>
+      </Fragment>
+    )}
+    <h2>Questions</h2>
+    <p>The code is public and you can check all of this. If anything is unclear, <a href={`${CODIGO}/issues`}>write to us on GitHub</a>.</p>
+  </article>
+  )}
+</Base>

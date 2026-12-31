@@ -4,15 +4,16 @@ import Palabras from '../Palabras.astro';
 import Papel from '../Papel.astro';
 import Senbazuru from '../adornos/Senbazuru.astro';
 import { figura } from '../../data/figuras.ts';
-import { ruta } from '../../lib/ruta.ts';
+import { deUrl } from '../../lib/idioma.ts';
+const { t, ir } = deUrl(Astro.url);
 const grulla = figura('grulla')!;
 ---
 <section class="cierre" data-entra>
   <Senbazuru />
   <Papel figura={grulla} trama class="cierre-grulla" color="#fdfdfb" />
   <div>
-    <h2 class="palabras" data-entra><Palabras texto="Mil grullas, un deseo" /></h2>
-    <p>La tradición del <i lang="ja-Latn">senbazuru</i> promete un deseo a quien pliegue mil. Empieza por la primera: solo necesitas una hoja cuadrada, sin tijeras ni pegamento.</p>
-    <a class="boton boton-claro" href={ruta('/figuras/')}>Elegir una figura</a>
+    <h2 class="palabras" data-entra><Palabras texto={t('Mil grullas, un deseo', 'A thousand cranes, one wish')} /></h2>
+    <p>{t('La tradición del', 'The tradition of')} <i lang="ja-Latn">senbazuru</i> {t('promete un deseo a quien pliegue mil. Empieza por la primera: solo necesitas una hoja cuadrada, sin tijeras ni pegamento.', 'grants a wish to whoever folds a thousand. Start with the first one: all you need is a square sheet, no scissors or glue.')}</p>
+    <a class="boton boton-claro" href={ir('/figuras/')}>{t('Elegir una figura', 'Choose a model')}</a>
   </div>
 </section>

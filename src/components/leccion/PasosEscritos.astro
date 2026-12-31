@@ -2,19 +2,21 @@
 /** Los pasos en texto: se pueden leer, imprimir y encontrar en un buscador, incluso sin JavaScript. */
 import Papel from '../Papel.astro';
 import type { Figura } from '../../data/figuras.ts';
-import { ruta } from '../../lib/ruta.ts';
+import { deUrl } from '../../lib/idioma.ts';
+import { nivelDe } from '../../data/traducidas.ts';
 interface Props { figura: Figura; otras: Figura[] }
 const { figura: f, otras } = Astro.props;
+const { idioma, t, ir } = deUrl(Astro.url);
 ---
 <section class="escritos" aria-labelledby="t-escritos">
-  <h2 id="t-escritos">Los {f.pasos.length} pasos por escrito</h2>
+  <h2 id="t-escritos">{t(`Los ${f.pasos.length} pasos por escrito`, `All ${f.pasos.length} steps in writing`)}</h2>
   <ol>
     {f.pasos.map((p, i) => <li id={`paso-${i + 1}`}><Papel figura={f} paso={i + 1} /><div><h3>{p.titulo}</h3><p>{p.ayuda}</p></div></li>)}
   </ol>
 </section>
 <nav class="otras" aria-labelledby="t-otras">
-  <h2 id="t-otras">Más figuras de nivel {f.nivel.toLowerCase()}</h2>
+  <h2 id="t-otras">{t(`Más figuras de nivel ${f.nivel.toLowerCase()}`, `More ${nivelDe(f.nivel, idioma).toLowerCase()} models`)}</h2>
   <ul>
-    {otras.map((o) => <li><a href={ruta(`/figuras/${o.id}/`)}><Papel figura={o} />{o.nombre}</a></li>)}
+    {otras.map((o) => <li><a href={ir(`/figuras/${o.id}/`)}><Papel figura={o} />{o.nombre}</a></li>)}
   </ul>
 </nav>

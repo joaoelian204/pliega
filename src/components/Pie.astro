@@ -2,15 +2,16 @@
 import Red from './Red.astro';
 import { AUTOR, CODIGO } from '../data/autor.ts';
 import { menu } from '../data/menu.ts';
-import { ruta } from '../lib/ruta.ts';
+import { deUrl } from '../lib/idioma.ts';
+const { idioma, t, ir } = deUrl(Astro.url);
 ---
 <footer class="pie">
   <p class="pie-ja" lang="ja">折り紙</p>
-  <p><strong>pliega</strong> es un taller de origami hecho para aprender sin prisa. Tu progreso se guarda solo en este navegador.{process.env.CONTADOR && ' Las visitas se cuentan sin cookies y sin identificar a nadie.'}</p>
-  <nav aria-label="Pie de página">{menu.map(([, texto, a]) => <a href={ruta(a)}>{texto}</a>)}<a href={ruta('/privacidad/')}>Privacidad</a></nav>
+  <p><strong>pliega</strong> {t('es un taller de origami hecho para aprender sin prisa. Tu progreso se guarda solo en este navegador.', 'is an origami workshop for learning at your own pace. Your progress is saved only in this browser.')}{process.env.CONTADOR && t(' Las visitas se cuentan sin cookies y sin identificar a nadie.', ' Visits are counted without cookies and without identifying anyone.')}</p>
+  <nav aria-label={t('Pie de página', 'Footer')}>{menu.map(([, texto, a]) => <a href={ir(a)}>{texto[idioma]}</a>)}<a href={ir('/privacidad/')}>{t('Privacidad', 'Privacy')}</a></nav>
   <div class="firma">
-    <p>Desarrollado por <strong>{AUTOR.nombre}</strong></p>
-    <ul>{AUTOR.perfiles.map((p) => <li><a href={p.url} rel="me noopener" aria-label={`${p.usuario} en ${p.nombre}`}><Red de={p.red} />{p.usuario}</a></li>)}</ul>
-    <a class="boton boton-claro" href={CODIGO}>Ver el código</a>
+    <p>{t('Desarrollado por', 'Developed by')} <strong>{AUTOR.nombre}</strong></p>
+    <ul>{AUTOR.perfiles.map((p) => <li><a href={p.url} rel="me noopener" aria-label={`${p.usuario} ${t('en', 'on')} ${p.nombre}`}><Red de={p.red} />{p.usuario}</a></li>)}</ul>
+    <a class="boton boton-claro" href={CODIGO}>{t('Ver el código', 'View the code')}</a>
   </div>
 </footer>

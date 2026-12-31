@@ -3,36 +3,40 @@
 import Palabras from '../Palabras.astro';
 import Papel from '../Papel.astro';
 import Patron from '../Patron.astro';
-import { figura, figuras } from '../../data/figuras.ts';
-import { ruta } from '../../lib/ruta.ts';
-const portada = ['grulla', 'rana', 'mariposa', 'cisne', 'corazon'].map((id) => figura(id)!);
+import type { Figura } from '../../data/figuras.ts';
+import { figuraDe, figurasDe } from '../../data/traducidas.ts';
+import { deUrl } from '../../lib/idioma.ts';
+const { idioma, t, ir } = deUrl(Astro.url);
+const portada = ['grulla', 'rana', 'mariposa', 'cisne', 'corazon'].map((id) => figuraDe(id, idioma));
 const grulla = portada[0];
+const doblar = (f: Figura) => t(`Doblar ${/^(corazón|cisne)/i.test(f.nombre) ? 'el' : 'la'} ${f.nombre.toLowerCase()}`, `Fold the ${f.nombre.toLowerCase()}`);
+const seDobla = (f: Figura) => t(`Una hoja que se pliega: ${f.nombre.toLowerCase()}`, `A sheet folding itself: ${f.nombre.toLowerCase()}`);
 ---
 <section class="portada">
   <Patron figura={grulla} class="portada-patron" />
   <div class="portada-texto">
-    <h1 class="palabras" data-entra><Palabras texto="Una hoja. Infinitas formas." /></h1>
-    <p>Aprende origami doblez a doblez. Mira cómo se mueve el papel, repítelo con tus manos y ve a tu ritmo.</p>
+    <h1 class="palabras" data-entra><Palabras texto={t('Una hoja. Infinitas formas.', 'One sheet. Endless shapes.')} /></h1>
+    <p>{t('Aprende origami doblez a doblez. Mira cómo se mueve el papel, repítelo con tus manos y ve a tu ritmo.', 'Learn origami fold by fold. Watch how the paper moves, repeat it with your hands and go at your own pace.')}</p>
     <div class="acciones">
-      <a class="boton" id="portada-ir" href={ruta('/figuras/grulla/')}>Doblar la grulla</a>
-      <a class="enlace" href={ruta('/figuras/')}>Ver las {figuras.length} figuras</a>
+      <a class="boton" id="portada-ir" href={ir('/figuras/grulla/')}>{doblar(grulla)}</a>
+      <a class="enlace" href={ir('/figuras/')}>{t(`Ver las ${figurasDe(idioma).length} figuras`, `See all ${figurasDe(idioma).length} models`)}</a>
     </div>
   </div>
   <p class="portada-ja" lang="ja" aria-hidden="true">折り紙</p>
   <div class="portada-figura">
-    <canvas id="portada-lienzo" role="img" aria-label="Una hoja que se pliega hasta ser una grulla"></canvas>
+    <canvas id="portada-lienzo" role="img" aria-label={seDobla(grulla)}></canvas>
   </div>
   <div class="portada-mando">
-    <button class="redondo" id="portada-play" type="button" aria-label="Pausar">
+    <button class="redondo" id="portada-play" type="button" aria-label={t('Pausar', 'Pause')}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5l11 7-11 7z" /><path class="i-pausa" d="M8 5v14M16 5v14" /></svg>
     </button>
-    <label class="deslizador"><span>Hoja</span><input id="portada-pos" type="range" min="0" max={grulla.pasos.length} step="0.01" value="0" aria-label="Avance del plegado" /><span id="portada-nombre">Grulla</span></label>
-    <div class="portada-lista" role="group" aria-label="Elegir figura">
+    <label class="deslizador"><span>{t('Hoja', 'Sheet')}</span><input id="portada-pos" type="range" min="0" max={grulla.pasos.length} step="0.01" value="0" aria-label={t('Avance del plegado', 'Folding progress')} /><span id="portada-nombre">{grulla.nombre}</span></label>
+    <div class="portada-lista" role="group" aria-label={t('Elegir figura', 'Choose a model')}>
       {portada.map((x, i) => (
-        <button type="button" data-figura={x.id} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={x.nombre} title={x.nombre}><Papel figura={x} /></button>
+        <button type="button" data-figura={x.id} data-doblar={doblar(x)} data-dibujo={seDobla(x)} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={x.nombre} title={x.nombre}><Papel figura={x} /></button>
       ))}
     </div>
   </div>
-  <a class="esquina" href="#primeras" aria-label="Pasar a las tres hojas para empezar"></a>
+  <a class="esquina" href="#primeras" aria-label={t('Pasar a las tres hojas para empezar', 'Go to the three sheets to start with')}></a>
 </section>
 <script>import '../../guiones/portada.ts';</script>

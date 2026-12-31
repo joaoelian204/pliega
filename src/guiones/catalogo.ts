@@ -1,4 +1,6 @@
+import { dePagina } from '../lib/idioma.ts';
 import { lee } from '../lib/progreso.ts';
+const { t: di } = dePagina();
 const llano = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 const piezas = [...document.querySelectorAll<HTMLElement>('#catalogo > li')];
 const busca = document.querySelector<HTMLInputElement>('#busca')!;
@@ -13,7 +15,7 @@ const filtra = () => {
     if (ve) n++;
   }
   document.querySelector('#catalogo')!.classList.toggle('filtrado', n !== piezas.length);
-  document.querySelector('#cuenta')!.textContent = `${n} ${n === 1 ? 'figura' : 'figuras'}`;
+  document.querySelector('#cuenta')!.textContent = `${n} ${n === 1 ? di('figura', 'model') : di('figuras', 'models')}`;
   document.querySelector<HTMLElement>('#vacio')!.hidden = n > 0;
   for (const b of botones) b.setAttribute('aria-pressed', String(b.dataset.nivel === nivel));
 };

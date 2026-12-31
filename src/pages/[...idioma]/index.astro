@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import Cierre from '../../components/inicio/Cierre.astro';
+import Gestos from '../../components/inicio/Gestos.astro';
+import Historia from '../../components/inicio/Historia.astro';
+import Portada from '../../components/inicio/Portada.astro';
+import TresHojas from '../../components/inicio/TresHojas.astro';
+import { figuras } from '../../data/figuras.ts';
+import { deSitio } from '../../lib/datos.ts';
+import { deUrl, enCadaIdioma } from '../../lib/idioma.ts';
+export const getStaticPaths = enCadaIdioma;
+const { idioma, t } = deUrl(Astro.url);
+---
+<Base
+  titulo={t('Origami paso a paso en español, con figuras animadas | Pliega', 'Learn origami step by step with animated models | Pliega')}
+  descripcion={t(
+    `Aprende origami gratis y en español: ${figuras.length} figuras de papel animadas, de fáciles a difíciles, con grulla, rana, mariposa y casco samurái.`,
+    `Learn origami for free: ${figuras.length} animated paper models, from easy to hard, including a crane, a frog, a butterfly and a samurai helmet.`,
+  )}
+  alCompartir={t(
+    { titulo: 'Pliega: aprende origami doblez a doblez', texto: `Una hoja cuadrada y tus manos. ${figuras.length} figuras que se doblan paso a paso delante de ti, gratis y en español.` },
+    { titulo: 'Pliega: learn origami fold by fold', texto: `A square sheet and your hands. ${figuras.length} models that fold step by step right in front of you, for free.` },
+  )}
+  seccion="inicio"
+  cabecera="#f7b90f"
+  datos={[deSitio(Astro.site, idioma)]}
+>
+  <Portada />
+  <TresHojas />
+  <Gestos />
+  <Historia />
+  <Cierre />
+</Base>

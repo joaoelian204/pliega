@@ -1,25 +1,31 @@
 ---
-/** Marca, menú, sonido y acceso a la figura a medias. */
+/** Marca, menú, cambio de idioma, sonido y acceso a la figura a medias. */
 import Red from './Red.astro';
 import { CODIGO } from '../data/autor.ts';
 import Papel from './Papel.astro';
 import { figura } from '../data/figuras.ts';
 import { menu, type Seccion } from '../data/menu.ts';
+import { deUrl } from '../lib/idioma.ts';
 import { ruta } from '../lib/ruta.ts';
 interface Props { seccion?: Seccion }
 const { seccion } = Astro.props;
+const { idioma, t, ir, limpia } = deUrl(Astro.url);
+const otro = t('en', 'es');
+// La página de error no tiene pareja: desde ella se va al inicio.
+const pareja = limpia.startsWith('/404') ? '/' : limpia;
 ---
 <header class="cabecera">
-  <a class="marca" href={ruta('/')} aria-label="Pliega, inicio">
+  <a class="marca" href={ir('/')} aria-label={t('Pliega, inicio', 'Pliega, home')}>
     <Papel figura={figura('grulla')!} class="marca-grulla" />
     <span>pliega</span>
   </a>
-  <nav aria-label="Principal">
-    {menu.map(([id, texto, a]) => <a href={ruta(a)} aria-current={seccion === id ? 'page' : undefined}>{texto}</a>)}
+  <nav aria-label={t('Principal', 'Main')}>
+    {menu.map(([id, texto, a]) => <a href={ir(a)} aria-current={seccion === id ? 'page' : undefined}>{texto[idioma]}</a>)}
+    <a class="idioma" href={ruta(pareja, otro)} lang={otro} hreflang={otro}>{t('English', 'Español')}</a>
   </nav>
-  <a class="codigo" href={CODIGO} target="_blank" rel="noopener" aria-label="Dar estrella en GitHub" title="Se da con el botón Star de GitHub"><Red de="github" /><span>Dar estrella</span></a>
-  <button class="sonido" id="sonido" type="button" aria-label="Sonido al pulsar" aria-pressed="true">
+  <a class="codigo" href={CODIGO} target="_blank" rel="noopener" aria-label={t('Dar estrella en GitHub', 'Star on GitHub')} title={t('Se da con el botón Star de GitHub', 'Use the Star button on GitHub')}><Red de="github" /><span>{t('Dar estrella', 'Give a star')}</span></a>
+  <button class="sonido" id="sonido" type="button" aria-label={t('Sonido al pulsar', 'Sound on click')} aria-pressed="true">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" /><path class="ondas" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /><path class="mudo" d="M16 9.5l5 5M21 9.5l-5 5" /></svg>
   </button>
-  <a class="boton boton-linea" id="retomar" href={ruta('/figuras/fuji/')}>Empezar a doblar</a>
+  <a class="boton boton-linea" id="retomar" href={ir('/figuras/fuji/')}>{t('Empezar a doblar', 'Start folding')}</a>
 </header>

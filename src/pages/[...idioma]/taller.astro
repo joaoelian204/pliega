@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import Papel from '../../components/Papel.astro';
+import { figurasDe } from '../../data/traducidas.ts';
+import { sobre } from '../../lib/color.ts';
+import { deUrl, enCadaIdioma } from '../../lib/idioma.ts';
+export const getStaticPaths = enCadaIdioma;
+const { idioma, t, ir } = deUrl(Astro.url);
+const figuras = figurasDe(idioma);
+---
+<Base titulo={t('Mi taller | Pliega', 'My workshop | Pliega')} descripcion={t('Las figuras que tienes a medias y las que ya terminaste.', 'The models you have in progress and the ones you have finished.')} seccion="taller" oculta>
+  <div class="taller">
+    <header class="taller-cabeza"><h1>{t('Mi taller', 'My workshop')}</h1><p id="resumen">{t('Aquí aparecen las figuras que empieces a doblar.', 'The models you start folding will show up here.')}</p></header>
+    <section id="vacio" class="taller-vacio">
+      <Papel figura={figuras[0]} paso={0} color="#f7b90f" />
+      <div><h2>{t('La mesa está limpia', 'The table is clear')}</h2><p>{t('Elige una figura y empieza. Al volver, la encontrarás donde la dejaste.', 'Choose a model and start. When you come back, you’ll find it where you left off.')}</p><a class="boton" href={ir('/figuras/')}>{t('Elegir una figura', 'Choose a model')}</a></div>
+    </section>
+    <section id="medias" hidden><h2>{t('A medio doblar', 'Half folded')}</h2><ul class="catalogo filtrado"></ul></section>
+    <section id="hechas" hidden><h2>{t('Terminadas', 'Finished')}</h2><ul class="catalogo filtrado"></ul></section>
+    <ul hidden id="piezas">
+      {figuras.map((f) => (
+        <li data-id={f.id} style={`--fondo:${f.fondo};--texto:${sobre(f.fondo)}`}>
+          <a href={ir(`/figuras/${f.id}/`)}>
+            <span class="pieza-ja" lang="ja" aria-hidden="true">{f.ja}</span>
+            <span class="pieza-dibujo"><Papel figura={f} trama /></span>
+            <span class="pieza-pie"><b>{f.nombre}</b><span data-total={f.pasos.length}>{f.pasos.length} {t('pasos', 'steps')}</span></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>
+<script>import '../../guiones/taller.ts';</script>

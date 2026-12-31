@@ -1,0 +1,65 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Papel from '../../../components/Papel.astro';
+import Patron from '../../../components/Patron.astro';
+import Palabras from '../../../components/Palabras.astro';
+import { deCatalogo, deMigas } from '../../../lib/datos.ts';
+import { figurasDe, nivelDe } from '../../../data/traducidas.ts';
+import { sobre } from '../../../lib/color.ts';
+import { deUrl, enCadaIdioma } from '../../../lib/idioma.ts';
+export const getStaticPaths = enCadaIdioma;
+const { idioma, t, ir } = deUrl(Astro.url);
+const figuras = figurasDe(idioma);
+// Piezas grandes y su lugar dentro del nivel. Con 54 figuras, estas posiciones cierran la cuadrícula
+// sin huecos a 4, 3 y 2 columnas; si cambia el número de figuras, hay que volver a repartirlas.
+const grandes = new Map([['fuji', 0], ['ballena', 9], ['mariposa', 2], ['molinillo', 10], ['rana', 0], ['grulla', 2]]);
+const lista = (['Fácil', 'Medio', 'Difícil'] as const).flatMap((nivel) => {
+  const delNivel = figuras.filter((f) => f.nivel === nivel);
+  const orden = delNivel.filter((f) => !grandes.has(f.id));
+  for (const f of delNivel.filter((x) => grandes.has(x.id)).sort((a, b) => grandes.get(a.id)! - grandes.get(b.id)!)) orden.splice(grandes.get(f.id)!, 0, f);
+  return orden;
+});
+// El filtro se entiende con el nombre en español; lo que se lee va en el idioma de la página.
+const niveles = [['Todas', t('Todas', 'All')], ...(['Fácil', 'Medio', 'Difícil'] as const).map((n) => [n, nivelDe(n, idioma)])];
+---
+<Base
+  titulo={t(`${figuras.length} figuras de origami, fáciles y difíciles | Pliega`, `${figuras.length} origami models, easy and hard | Pliega`)}
+  descripcion={t(
+    `${figuras.length} figuras de origami con guía animada y gratis: rana, grulla, mariposa, zorro, avión, casco samurái y más. Filtra por dificultad.`,
+    `${figuras.length} free origami models with animated guides: frog, crane, butterfly, fox, plane, samurai helmet and more. Filter by difficulty.`,
+  )}
+  seccion="figuras"
+  datos={[deMigas(Astro.site, idioma, [[t('Inicio', 'Home'), '/'], [t('Figuras', 'Models'), '/figuras/']]), deCatalogo(Astro.site, idioma, lista)]}
+>
+  <header class="catalogo-cabeza">
+    <h1 class="palabras"><Palabras texto={t('¿Qué quieres doblar?', 'What do you want to fold?')} /></h1>
+    <div class="filtros">
+      <div class="niveles" role="group" aria-label={t('Filtrar por dificultad', 'Filter by difficulty')}>
+        {niveles.map(([n, texto], i) => <button type="button" data-nivel={n} aria-pressed={i === 0 ? 'true' : 'false'}>{texto}</button>)}
+      </div>
+      <label class="busca"><span class="solo-lector">{t('Buscar figura', 'Search models')}</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5L21 21" /></svg>
+        <input type="search" id="busca" placeholder={t('Buscar: zorro, tsuru…', 'Search: fox, tsuru…')} autocomplete="off" />
+      </label>
+      <p id="cuenta" role="status">{figuras.length} {t('figuras', 'models')}</p>
+    </div>
+  </header>
+  <ul class="catalogo" id="catalogo">
+    {lista.map((f) => (
+      <li class:list={{ grande: grandes.has(f.id) }} data-id={f.id} data-nivel={f.nivel} data-texto={`${f.nombre} ${f.romaji} ${f.ja}`} style={`--fondo:${f.fondo};--texto:${sobre(f.fondo)}`}>
+        <a href={ir(`/figuras/${f.id}/`)}>
+          <span class="pieza-ja" lang="ja" aria-hidden="true">{f.ja}</span>
+          <span class="pieza-dibujo"><Papel figura={f} trama /><Patron figura={f} /></span>
+          <span class="pieza-pie"><b>{f.nombre}</b><span>{nivelDe(f.nivel, idioma)}, {f.pasos.length} {t('pasos', 'steps')}</span></span>
+          <span class="sello" hidden>{t('Hecha', 'Done')}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <div class="vacio" id="vacio" hidden>
+    <p>{t('Ninguna figura coincide con esa búsqueda.', 'No model matches that search.')}</p>
+    <button type="button" class="boton" id="limpia">{t('Ver todas', 'See all')}</button>
+  </div>
+</Base>
+
+<script>import '../../../guiones/catalogo.ts';</script>

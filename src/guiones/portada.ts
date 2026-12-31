@@ -1,11 +1,13 @@
 import { figura } from '../data/figuras.ts';
 import { dura, vistaDe } from '../lib/camara.ts';
 import { dibuja } from '../lib/lienzo.ts';
-import { ruta } from '../lib/ruta.ts';
+import { dePagina } from '../lib/idioma.ts';
+
+const { t: di, ir } = dePagina();
 
 // Enlaces de la versión anterior (#figuras, #taller)
 const viejo = location.hash.slice(1);
-if (viejo === 'figuras' || viejo === 'taller') location.replace(ruta(`/${viejo}/`));
+if (viejo === 'figuras' || viejo === 'taller') location.replace(ir(`/${viejo}/`));
 
 const $ = <T extends Element>(s: string) => document.querySelector<T>(s)!;
 const lienzo = $<HTMLCanvasElement>('#portada-lienzo');
@@ -25,7 +27,7 @@ const pinta = () => {
 };
 const estado = () => {
   play.dataset.anda = String(anda);
-  play.setAttribute('aria-label', anda ? 'Pausar' : pos >= f.pasos.length ? 'Repetir' : 'Reproducir');
+  play.setAttribute('aria-label', anda ? di('Pausar', 'Pause') : pos >= f.pasos.length ? di('Repetir', 'Replay') : di('Reproducir', 'Play'));
 };
 // Fuera de la pantalla no se dibuja nada: el desplazamiento tiene todo el equipo para él.
 let aLaVista = true;
@@ -48,11 +50,11 @@ document.querySelectorAll<HTMLButtonElement>('[data-figura]').forEach((b) => b.a
   f = figura(b.dataset.figura!)!;
   document.querySelectorAll('[data-figura]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
   barra.max = String(f.pasos.length);
-  $('#portada-nombre').textContent = f.nombre;
-  lienzo.setAttribute('aria-label', `Una hoja que se pliega: ${f.nombre.toLowerCase()}`);
-  const ir = $<HTMLAnchorElement>('#portada-ir');
-  ir.href = ruta(`/figuras/${f.id}/`);
-  ir.textContent = `Doblar ${/^(corazón|cisne)/i.test(f.nombre) ? 'el' : 'la'} ${f.nombre.toLowerCase()}`;
+  $('#portada-nombre').textContent = b.title;
+  lienzo.setAttribute('aria-label', b.dataset.dibujo!);
+  const boton = $<HTMLAnchorElement>('#portada-ir');
+  boton.href = ir(`/figuras/${f.id}/`);
+  boton.textContent = b.dataset.doblar!;
   pos = quieto ? f.pasos.length : 0;
   if (quieto) { pinta(); estado(); } else if (!anda) arranca(); else antes = 0;
 }));

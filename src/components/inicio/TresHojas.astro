@@ -4,15 +4,17 @@ import Fondo from '../Fondo.astro';
 import Palabras from '../Palabras.astro';
 import Papel from '../Papel.astro';
 import Patron from '../Patron.astro';
-import { figura, type Figura } from '../../data/figuras.ts';
+import type { Figura } from '../../data/figuras.ts';
+import { figuraDe, nivelDe } from '../../data/traducidas.ts';
 import { sobre } from '../../lib/color.ts';
-import { ruta } from '../../lib/ruta.ts';
-const f = (id: string) => figura(id)!;
+import { deUrl } from '../../lib/idioma.ts';
+const { idioma, t, ir } = deUrl(Astro.url);
+const f = (id: string) => figuraDe(id, idioma);
 // Cada hoja lleva una trama que conversa con su figura.
 const primeras = [
-  { x: f('fuji'), trama: 'seigaiha', ja: '青海波', dice: 'Olas seigaiha: deseo de una vida en calma.' },
-  { x: f('mariposa'), trama: 'shippo', ja: '七宝', dice: 'Círculos shippō: armonía que no se acaba.' },
-  { x: f('kabuto'), trama: 'yagasuri', ja: '矢絣', dice: 'Flechas yagasuri: avanzar sin volver atrás.' },
+  { x: f('fuji'), trama: 'seigaiha', ja: '青海波', dice: t('Olas seigaiha: deseo de una vida en calma.', 'Seigaiha waves: a wish for a calm life.') },
+  { x: f('mariposa'), trama: 'shippo', ja: '七宝', dice: t('Círculos shippō: armonía que no se acaba.', 'Shippō circles: harmony without end.') },
+  { x: f('kabuto'), trama: 'yagasuri', ja: '矢絣', dice: t('Flechas yagasuri: avanzar sin volver atrás.', 'Yagasuri arrows: moving forward, never back.') },
 ] as const;
 
 const CUANTAS = 6;
@@ -25,18 +27,18 @@ const muestras = (x: Figura) => {
 <section class="primeras" id="primeras" aria-labelledby="t-primeras">
   <header class="titular titular-trama">
     <Fondo trama="asanoha" escala={3} color="#c9283e" fuerza={0.3} />
-    <h2 id="t-primeras" class="palabras" data-entra><Palabras texto="Tres hojas para empezar" /></h2>
-    <p>Pulsa la esquina, o cualquier parte de la hoja, y rásgala para empezar.</p>
+    <h2 id="t-primeras" class="palabras" data-entra><Palabras texto={t('Tres hojas para empezar', 'Three sheets to start with')} /></h2>
+    <p>{t('Pulsa la esquina, o cualquier parte de la hoja, y rásgala para empezar.', 'Press the corner, or anywhere on the sheet, and tear it to begin.')}</p>
   </header>
   {primeras.map(({ x, trama, ja, dice }) => (
-    <a class="franja" data-entra href={ruta(`/figuras/${x.id}/`)} style={`--fondo:${x.fondo};--texto:${sobre(x.fondo)}`}>
+    <a class="franja" data-entra href={ir(`/figuras/${x.id}/`)} style={`--fondo:${x.fondo};--texto:${sobre(x.fondo)}`}>
       <div class="franja-debajo" aria-hidden="true"><Patron figura={x} /></div>
       <div class="hoja">
       <Fondo trama={trama} />
       <div class="franja-nombre">
         <span lang="ja">{x.ja}</span>
         <h3>{x.nombre}</h3>
-        <p>{x.nivel}, {x.pasos.length} pasos</p>
+        <p>{nivelDe(x.nivel, idioma)}, {x.pasos.length} {t('pasos', 'steps')}</p>
         <p class="franja-trama"><span lang="ja">{ja}</span>{dice}</p>
       </div>
       <ol class="franja-pasos" aria-hidden="true">

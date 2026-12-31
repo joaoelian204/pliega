@@ -1,8 +1,9 @@
 import { lee } from '../lib/progreso.ts';
-import { ruta } from '../lib/ruta.ts';
+import { dePagina } from '../lib/idioma.ts';
 import { iniciaEntradas } from '../lib/entradas.ts';
 import { iniciaRasgado } from '../lib/rasga.ts';
 import { conSonido, ponSonido, suena } from '../lib/sonido.ts';
+const { t: di, ir } = dePagina();
 const altavoz = document.querySelector<HTMLButtonElement>('#sonido')!;
 altavoz.setAttribute('aria-pressed', String(conSonido()));
 altavoz.addEventListener('click', () => {
@@ -21,6 +22,6 @@ const nombres: Record<string, string> = JSON.parse(document.querySelector('#nomb
 const nombre = id && Object.hasOwn(nombres, id) ? nombres[id] : undefined;
 const boton = document.querySelector<HTMLAnchorElement>('#retomar');
 if (nombre && boton) {
-  boton.href = ruta(`/figuras/${id}/`);
-  boton.textContent = `Seguir con ${nombre.toLowerCase()}`;
+  boton.href = ir(`/figuras/${id}/`);
+  boton.textContent = di(`Seguir con ${nombre.toLowerCase()}`, `Continue: ${nombre}`);
 }

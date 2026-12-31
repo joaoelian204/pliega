@@ -1,0 +1,91 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Papel from '../../../components/Papel.astro';
+import Patron from '../../../components/Patron.astro';
+import Ajustes from '../../../components/leccion/Ajustes.astro';
+import PasosEscritos from '../../../components/leccion/PasosEscritos.astro';
+import type { Figura } from '../../../data/figuras.ts';
+import { figurasDe, nivelDe } from '../../../data/traducidas.ts';
+import { sobre } from '../../../lib/color.ts';
+import { deLeccion, deMigas } from '../../../lib/datos.ts';
+import { deRuta, deUrl, IDIOMAS } from '../../../lib/idioma.ts';
+export function getStaticPaths() {
+  return IDIOMAS.flatMap((idioma) => figurasDe(idioma).map((f, i, todas) => ({ params: { idioma: deRuta(idioma), id: f.id }, props: { f, sigue: todas[(i + 1) % todas.length] } })));
+}
+interface Props { f: Figura; sigue: Figura }
+const { f, sigue } = Astro.props;
+const { idioma, t, ir } = deUrl(Astro.url);
+const n = f.pasos.length;
+// Las seis siguientes del mismo nivel, dando la vuelta a la lista.
+const nivel = figurasDe(idioma).filter((x) => x.nivel === f.nivel);
+const aqui = nivel.indexOf(f);
+const otras = [...nivel.slice(aqui + 1), ...nivel.slice(0, aqui)].slice(0, 6);
+---
+<Base
+  titulo={t(`${f.nombre} de origami paso a paso (${f.romaji}) | Pliega`, `Origami ${f.nombre}, step by step (${f.romaji}) | Pliega`)}
+  descripcion={t(
+    `${f.nombre} de origami en ${n} pasos animados, nivel ${f.nivel.toLowerCase()}. Solo una hoja cuadrada, sin tijeras ni pegamento. ${f.nota}`,
+    `Origami ${f.nombre} in ${n} animated steps. Level: ${nivelDe(f.nivel, idioma).toLowerCase()}. One square sheet, no scissors or glue. ${f.nota}`,
+  )}
+  seccion="figuras"
+  imagen={f.id}
+  alt={t(`${f.nombre} de origami`, `Origami ${f.nombre}`)}
+  datos={[deMigas(Astro.site, idioma, [[t('Inicio', 'Home'), '/'], [t('Figuras', 'Models'), '/figuras/'], [f.nombre, `/figuras/${f.id}/`]]), deLeccion(Astro.site, idioma, f)]}
+>
+  <article class="leccion" data-id={f.id} data-nombre={f.nombre} style={`--fondo:${f.fondo};--texto:${sobre(f.fondo)}`}>
+    <section class="mesa" aria-label={t('Papel', 'Paper')}>
+      <header class="mesa-cabeza">
+        <a class="volver" href={ir('/figuras/')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7" /></svg><span>{t('Figuras', 'Models')}</span></a>
+        <h1>{f.nombre}<span class="solo-lector">{t(' de origami', ' in origami')}</span></h1>
+        <p><span lang="ja">{f.ja}</span> <i lang="ja-Latn">{f.romaji}</i></p>
+      </header>
+      <canvas id="lienzo" role="img" aria-label={`${f.nombre}, ${t('hoja sin doblar', 'unfolded sheet')}`}></canvas>
+      <div class="mesa-patron" id="patron" hidden>
+        <Patron figura={f} titulo={`${t('Patrón de pliegues', 'Crease pattern')}: ${f.nombre}`} />
+        <p><svg class="muestra valle" viewBox="0 0 40 4" aria-hidden="true"><path d="M0 2H40" /></svg>{t('valle', 'valley')} <svg class="muestra monte" viewBox="0 0 40 4" aria-hidden="true"><path d="M0 2H40" /></svg>{t('monte', 'mountain')}</p>
+      </div>
+      <div class="mesa-pie">
+        <p class="lado" id="lado">{t('Parte de delante', 'Front side')}</p>
+        <p id="pista">{t('Arrastra el papel para verlo por todos lados', 'Drag the paper to see it from every side')}</p>
+        <div>
+          <button type="button" class="boton boton-linea" id="ver-plano">{t('Ver de frente', 'Flat view')}</button>
+          <button type="button" class="boton boton-linea" id="ver-detras">{t('Ver por detrás', 'See the back')}</button>
+          <button type="button" class="boton boton-linea" id="ver-patron" aria-pressed="false" aria-controls="patron">{t('Ver hoja abierta', 'Crease pattern')}</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="guia" aria-label={t('Instrucciones', 'Instructions')}>
+      <div class="guia-texto" aria-live="polite">
+        <p class="guia-paso" id="cual">{t(`Paso 1 de ${n}`, `Step 1 of ${n}`)}</p>
+        <h2 id="titulo">{f.pasos[0].titulo}</h2>
+        <p id="ayuda">{f.pasos[0].ayuda}</p>
+      </div>
+      <div class="mandos">
+        <button type="button" class="boton boton-linea" id="antes">{t('Anterior', 'Previous')}</button>
+        <button type="button" class="boton" id="ver">{t('Ver el doblez', 'Watch')}</button>
+        <button type="button" class="boton boton-linea" id="despues">{t('Siguiente', 'Next')}</button>
+      </div>
+      <div class="fin" id="fin" hidden>
+        <a class="enlace" id="sigue" href={ir(`/figuras/${sigue.id}/`)}>{t(`Siguiente figura: ${sigue.nombre.toLowerCase()}`, `Next model: ${sigue.nombre}`)}</a>
+        {process.env.CONTADOR && (
+          <div class="opinion" id="opinion">
+            <p role="status">{t('¿Te gustó doblarla?', 'Did you enjoy folding it?')}</p>
+            <div><button type="button" data-opina="gusto">{t('Sí', 'Yes')}</button><button type="button" data-opina="no-gusto">{t('No mucho', 'Not much')}</button></div>
+          </div>
+        )}
+      </div>
+      <label class="deslizador"><span>{t('Hoja', 'Sheet')}</span><input type="range" id="posicion" min="0" max={n} step="0.01" value="0" aria-label={t('Avance del plegado', 'Folding progress')} /><span>{t('Final', 'Finished')}</span></label>
+      <ol class="pasos" aria-label={t('Pasos', 'Steps')}>
+        {Array.from({ length: n + 1 }, (_, i) => (
+          <li><button type="button" data-paso={i} aria-label={i === 0 ? t('Hoja sin doblar', 'Unfolded sheet') : i === n ? t('Figura terminada', 'Finished model') : t(`Después del paso ${i}`, `After step ${i}`)}><Papel figura={f} paso={i} fija={i === 0} /></button></li>
+        ))}
+      </ol>
+      <Ajustes figura={f} />
+      <p class="nota">{f.nota}</p>
+    </section>
+  </article>
+  <PasosEscritos figura={f} otras={otras} />
+</Base>
+
+<script>import '../../../guiones/leccion.ts';</script>

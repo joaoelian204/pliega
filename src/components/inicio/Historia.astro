@@ -2,17 +2,19 @@
 /** Cuatro momentos del papel en Japón, bajo una cuerda de santuario. */
 import Palabras from '../Palabras.astro';
 import Shimenawa from '../adornos/Shimenawa.astro';
+import { deUrl } from '../../lib/idioma.ts';
+const { t } = deUrl(Astro.url);
 const historia = [
-  { ja: '伝来', cuando: 'Siglo VII', titulo: 'Llega el papel', texto: 'La crónica Nihon Shoki cuenta que un monje de Goguryeo, en la península coreana, llevó a Japón la técnica de hacerlo. Los talleres locales la convirtieron en washi, fino y muy resistente.' },
-  { ja: '折形', cuando: 'Época samurái', titulo: 'Doblar es cortesía', texto: 'Las casas guerreras fijan el origata: cada regalo se envuelve con un pliegue propio. La forma del papel dice qué hay dentro y con qué respeto se entrega.' },
-  { ja: '千羽鶴', cuando: '1797', titulo: 'Un libro para jugar', texto: 'Se publica en Kioto el Hiden Senbazuru Orikata, con grullas unidas entre sí en una sola hoja cortada. Es el libro de origami recreativo más antiguo que se conoce.' },
-  { ja: '記号', cuando: 'Años 50', titulo: 'Un idioma de líneas', texto: 'Akira Yoshizawa dibuja sus figuras con rayas y flechas. Ese sistema permite aprender un pliegue sin compartir idioma, y es el que usa este taller.' },
+  { ja: '伝来', cuando: t('Siglo VII', '7th century'), titulo: t('Llega el papel', 'Paper arrives'), texto: t('La crónica Nihon Shoki cuenta que un monje de Goguryeo, en la península coreana, llevó a Japón la técnica de hacerlo. Los talleres locales la convirtieron en washi, fino y muy resistente.', 'The Nihon Shoki chronicle tells of a monk from Goguryeo, on the Korean peninsula, who brought papermaking to Japan. Local workshops turned it into washi, thin and very strong.') },
+  { ja: '折形', cuando: t('Época samurái', 'Samurai era'), titulo: t('Doblar es cortesía', 'Folding is courtesy'), texto: t('Las casas guerreras fijan el origata: cada regalo se envuelve con un pliegue propio. La forma del papel dice qué hay dentro y con qué respeto se entrega.', 'Warrior houses set the rules of origata: each gift is wrapped with its own fold. The shape of the paper tells what is inside and with how much respect it is given.') },
+  { ja: '千羽鶴', cuando: '1797', titulo: t('Un libro para jugar', 'A book for play'), texto: t('Se publica en Kioto el Hiden Senbazuru Orikata, con grullas unidas entre sí en una sola hoja cortada. Es el libro de origami recreativo más antiguo que se conoce.', 'The Hiden Senbazuru Orikata is published in Kyoto, with cranes joined together from a single cut sheet. It is the oldest known book of recreational origami.') },
+  { ja: '記号', cuando: t('Años 50', '1950s'), titulo: t('Un idioma de líneas', 'A language of lines'), texto: t('Akira Yoshizawa dibuja sus figuras con rayas y flechas. Ese sistema permite aprender un pliegue sin compartir idioma, y es el que usa este taller.', 'Akira Yoshizawa draws his models with dashes and arrows. His system lets people learn a fold without sharing a language, and it is the one this workshop uses.') },
 ];
 ---
 <section class="historia" aria-labelledby="t-historia">
   <Shimenawa />
-  <h2 id="t-historia" class="palabras" data-entra><Palabras texto="Del altar al recreo" /></h2>
-  <p class="historia-nota">Las tiras en zigzag se llaman <i lang="ja-Latn">shide</i>: papel blanco que señala lo sagrado en los santuarios sintoístas.</p>
+  <h2 id="t-historia" class="palabras" data-entra><Palabras texto={t('Del altar al recreo', 'From altar to playtime')} /></h2>
+  <p class="historia-nota">{t('Las tiras en zigzag se llaman', 'The zigzag strips are called')} <i lang="ja-Latn">shide</i>{t(': papel blanco que señala lo sagrado en los santuarios sintoístas.', ': white paper that marks what is sacred in Shinto shrines.')}</p>
   <ol>
     {historia.map((h, i) => (
       <li data-entra style={`--i:${i}`}>
