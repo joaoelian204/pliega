@@ -1,0 +1,115 @@
+/** Figuras difíciles: bases de pájaro y de rana, capas y dobleces hacia dentro. */
+import { afinaRana, basePajaro, baseRana, delante, detras, gira, lejos, pag, RAIZ, rumbo } from '../bases.ts';
+import { abajoHoja, arribaHoja, cAba, cArr, cDer, cIzq, type Figura, H, lados, lleva, mitad, mitadArriba, ojo, par, paso, petalo, recta, rota, sube, vuelta, y } from '../pliegues.ts';
+
+export const dificiles: Figura[] = [
+  {
+    id: 'girasol', nombre: 'Girasol', ja: '向日葵', romaji: 'himawari', nivel: 'Difícil',
+    color: '#f2ac12', fondo: '#74add6', trama: 'liso', forma: 'rombo', cara: 0,
+    nota: 'La base se llama zabuton, como el cojín de sentarse.',
+    pasos: [
+      paso('Lleva dos puntas al centro.', 'La de arriba y la de abajo.', lleva([0, -100], [0, 0]), lleva([0, 100], [0, 0])),
+      paso('Lleva las otras dos.', 'Las cuatro puntas se tocan: es la base zabuton.', lados([-100, 0], [0, 0])),
+      paso('Abre los pétalos de arriba y abajo.', 'Devuelve cada punta hacia fuera, pasando el borde.', lleva([0, 0], [0, -76], 'valle', { solo: (c) => c[1] < -52 }), lleva([0, 0], [0, 76], 'valle', { solo: (c) => c[1] > 52 })),
+      paso('Abre los pétalos de los lados.', 'La misma medida que los otros dos.', lleva([0, 0], [-76, 0], 'valle', { solo: (c) => c[0] < -52 }), lleva([0, 0], [76, 0], 'valle', { solo: (c) => c[0] > 52 })),
+    ],
+    trazos: [{ d: ojo(0, 0, 21), relleno: true }],
+  },
+  {
+    id: 'cigarra', nombre: 'Cigarra', ja: '蝉', romaji: 'semi', nivel: 'Difícil',
+    color: '#5d8f3a', fondo: '#f6d776', trama: 'yagasuri', forma: 'rombo', cara: 1,
+    nota: 'Su canto anuncia el verano japonés.',
+    pasos: [
+      mitadArriba,
+      paso('Sube las dos esquinas a la punta.', 'Se forma un cuadrado apoyado en una esquina.', lados([-100, 0], [0, -100])),
+      paso('Baja las alas.', 'Dobla cada punta hacia abajo y hacia fuera.', par([-50, -50], [0, -38], [0, -100], 'valle', [cIzq, cDer])),
+      paso('Baja la primera capa.', 'Dobla solo la hoja de delante.', lleva([0, -100], [0, -8], 'valle', { solo: cAba })),
+      paso('Baja la segunda capa.', 'Un poco más arriba, para que se vean las dos.', lleva([0, -100], [0, -24], 'valle', { solo: cArr })),
+      paso('Estrecha el cuerpo.', 'Dobla los costados hacia atrás.', par([-26, -76], [-38, 0], [-60, -50], 'monte')),
+    ],
+    trazos: [{ d: ojo(-24, -56, 4) + ojo(24, -56, 4), relleno: true }],
+  },
+  {
+    id: 'cisne', nombre: 'Cisne', ja: '白鳥', romaji: 'hakuchō', nivel: 'Difícil',
+    color: '#f4f6f5', fondo: '#1c6e7d', trama: 'liso', forma: 'rombo', cara: 1,
+    nota: 'El cuello se dobla hacia dentro, entre las dos capas.',
+    pasos: [
+      paso('Lleva dos bordes al centro.', 'Los dobleces salen de la punta izquierda. Es la base de cometa.', [recta([-100, 0], [41.42, -58.58], [0, -100]), recta([-100, 0], [41.42, 58.58], [0, 100])]),
+      paso('Dale la vuelta.', 'Deja la punta larga otra vez a la izquierda.', vuelta, rota(180)),
+      paso('Afila la cometa.', 'Lleva de nuevo los dos bordes largos al centro.', [recta([-100, 0], [41.42, -28.13], [41, -58]), recta([-100, 0], [41.42, 28.13], [41, 58])]),
+      paso('Dobla por la mitad.', 'La parte de arriba pasa por detrás.', recta([-10, 0], [10, 0], [0, -50], 'monte')),
+      paso('Levanta el cuello.', 'Dobla la punta larga hacia arriba, metiéndola entre las capas.', recta([-24, 0], [8, 22], [-100, 0], 'dentro')),
+      paso('Dobla la cabeza.', 'Otro doblez hacia dentro, corto, cerca de la punta.', lleva([-51, -71], [-70, -44], 'dentro', { solo: (c) => c[0] < -28 })),
+    ],
+  },
+  {
+    id: 'kabuto', nombre: 'Casco samurái', ja: '兜', romaji: 'kabuto', nivel: 'Difícil',
+    color: '#22407c', fondo: '#f2937c', trama: 'asanoha', forma: 'rombo', cara: 1,
+    nota: 'Se pliega cada 5 de mayo, el Día de los Niños.',
+    pasos: [
+      mitad,
+      paso('Baja las dos esquinas.', 'Llévalas a la punta de abajo. Queda un cuadrado de pie.', lados([-100, 0], [0, 100])),
+      paso('Sube las dos puntas de delante.', 'Hasta la esquina de arriba.', recta([-50, 50], [0, 50], [0, 100], 'valle', { solo: (c) => Math.abs(c[0]) > Math.abs(c[1]) })),
+      paso('Abre los cuernos.', 'Dobla cada punta hacia fuera, pasando el borde.', par([0, 50], [-20, 22.5], [0, 0], 'valle', [(c) => c[0] < -50, (c) => c[0] > 50])),
+      paso('Sube la primera capa.', 'Dobla la punta de abajo, solo la hoja de delante.', lleva([0, 100], [0, 22], 'valle', { solo: cArr })),
+      paso('Forma la visera.', 'Dobla otra vez la misma hoja sobre el borde.', recta([-50, 50], [50, 50], [0, 58], 'valle', { solo: cArr })),
+      paso('Esconde la última punta.', 'La capa que queda se dobla hacia atrás. Ya se puede poner.', recta([-50, 50], [50, 50], [0, 100], 'monte')),
+    ],
+  },
+  {
+    id: 'grulla', nombre: 'Grulla', ja: '鶴', romaji: 'tsuru', nivel: 'Difícil',
+    color: '#d02c3f', fondo: '#f7b90f', trama: 'asanoha', forma: 'rombo', cara: 1,
+    nota: 'Mil grullas, un deseo: eso promete el senbazuru.',
+    vista: { pitch: 0.5, yaw: 0.32 },
+    pasos: [
+      mitad,
+      paso('Hunde las dos esquinas.', 'Empuja cada esquina hacia dentro, entre las capas, hasta la punta de abajo. Es la base cuadrada.', par([0, 0], [-50, 50], [-100, 0], 'dentro')),
+      paso('Levanta el primer pétalo.', 'Lleva los bordes de delante al centro y sube la punta de la primera capa.', petalo(cArr, y(cIzq, arribaHoja), y(cDer, arribaHoja)), sube(cArr)),
+      paso('Dale la vuelta y repite.', 'El mismo pétalo por detrás. Ahora tienes la base de pájaro.', vuelta, petalo(cAba, y(cDer, abajoHoja), y(cIzq, abajoHoja)), sube(cAba)),
+      paso('Afina las patas por delante.', 'Lleva los bordes de abajo a la línea del centro.', par([-14.07, H], [0, 100], [-H, H], 'valle', abajoHoja)),
+      paso('Afínalas por detrás.', 'Lo mismo en la otra cara.', par([-14.07, H], [0, 100], [-H, H], 'monte', arribaHoja)),
+      paso('Sube el cuello y la cola.', 'Dobla cada pata hacia arriba, metiéndola entre las dos alas.', par([0, 30], [-14, 36], [0, 100], 'dentro', [cDer, cIzq])),
+      paso('Dobla la cabeza.', 'Un doblez corto hacia dentro en la punta del cuello.', lleva([-55, -13], [-62, 14], 'dentro', { solo: y(cDer, (c) => c[0] > 50) })),
+      paso('Abre las alas.', 'Baja una hacia ti y la otra hacia atrás. Tira de ellas con suavidad.', [recta([-30, -1], [30, -1], [0, -40], 'valle', { solo: cAba, giro: 0.3 }), recta([-30, -1], [30, -1], [0, -40], 'monte', { solo: cArr, giro: 0.22 })]),
+    ],
+  },
+  {
+    id: 'pajaro', nombre: 'Pájaro que aletea', ja: '羽ばたく鳥', romaji: 'habataku tori', nivel: 'Difícil',
+    color: '#3d6fc4', fondo: '#f9c56a', trama: 'seigaiha', forma: 'rombo', cara: 1,
+    nota: 'Sujeta el pecho y tira de la cola: mueve las alas.',
+    vista: { pitch: 0.5, yaw: 0.32 },
+    pasos: [
+      ...basePajaro,
+      paso('Sube el cuello y la cola.', 'Dobla cada pata hacia fuera, entre las dos alas. Sin afinarlas: así aletea.', par([0, 30], [-18.5, 37.6], [0, 100], 'dentro', [cDer, cIzq])),
+      paso('Dobla la cabeza.', 'Un doblez corto hacia dentro en la punta del cuello.', lleva([-49.5, -19.5], [-62, 4], 'dentro', { solo: y(cDer, (c) => c[0] > 50) })),
+      paso('Abre las alas.', 'Baja una hacia ti y la otra hacia atrás.', [recta([-30, -1], [30, -1], [0, -40], 'valle', { solo: cAba, giro: 0.3 }), recta([-30, -1], [30, -1], [0, -40], 'monte', { solo: cArr, giro: 0.22 })]),
+    ],
+  },
+  {
+    id: 'rana', nombre: 'Rana', ja: '蛙', romaji: 'kaeru', nivel: 'Difícil',
+    color: '#4c9e3f', fondo: '#cfe7f2', trama: 'asanoha', forma: 'rombo', cara: 1,
+    nota: 'La versión clásica se infla soplando por debajo.',
+    pasos: [
+      ...baseRana,
+      afinaRana,
+      paso('Saca las patas de delante.', 'Dobla dos puntas hacia fuera, entre las capas.', gira(RAIZ, 90, 205, 48, 'dentro', ...delante)),
+      paso('Saca las patas de atrás.', 'Las otras dos, hacia abajo y hacia fuera.', gira(RAIZ, 90, 150, 48, 'dentro', ...detras)),
+      paso('Dobla las rodillas.', 'Las de delante suben; las de atrás bajan.',
+        gira(rumbo(RAIZ, 205, 28), 205, 270, 20, 'dentro', y(delante[0], lejos(58)), y(delante[1], lejos(58))),
+        gira(rumbo(RAIZ, 150, 24), 150, 100, 24, 'dentro', y(detras[0], lejos(70)), y(detras[1], lejos(70)))),
+    ],
+    trazos: [{ d: ojo(-5, 18, 2.4) + ojo(5, 18, 2.4), relleno: true }],
+  },
+  {
+    id: 'lirio', nombre: 'Lirio', ja: '百合', romaji: 'yuri', nivel: 'Difícil',
+    color: '#b06ad0', fondo: '#e4eebc', trama: 'liso', forma: 'rombo', cara: 1,
+    nota: 'Nace de la misma base que la rana. Enrolla los pétalos con un lápiz.',
+    pasos: [
+      ...baseRana,
+      afinaRana,
+      paso('Dale media vuelta.', 'Las cuatro puntas miran hacia arriba.', rota(180)),
+      paso('Abre dos pétalos.', 'Los de delante, hacia los lados.', gira([0, -52], -90, -20, 48, 'valle', pag(7, 0), pag(5, 6))),
+      paso('Abre los otros dos.', 'Los de atrás, solo un poco.', gira([0, -52], -90, -65, 48, 'monte', pag(1, 2), pag(3, 4))),
+    ],
+  },
+];
