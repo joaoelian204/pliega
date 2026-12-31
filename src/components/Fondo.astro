@@ -1,0 +1,12 @@
+---
+/** Trama tradicional a gran escala. Va como mosaico de fondo: el navegador la pinta una vez y la repite. */
+import { TRAMAS } from '../lib/tramas.ts';
+import type { Trama } from '../data/figuras.ts';
+interface Props { trama: Exclude<Trama, 'liso'>; escala?: number; color?: string; fuerza?: number }
+const { trama, escala = 3.4, color = '#fff', fuerza = trama === 'yagasuri' ? 0.24 : 0.5 } = Astro.props;
+const t = TRAMAS[trama];
+const n = (x: number) => +x.toFixed(2);
+const pinta = t.modo === 'relleno' ? `fill='${color}'` : `fill='none' stroke='${color}' stroke-width='.75'`;
+const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${n(t.w * escala)}' height='${n(t.h * escala)}' viewBox='0 0 ${n(t.w)} ${n(t.h)}'><path opacity='${fuerza}' d='${t.d}' ${pinta}/></svg>`;
+---
+<div class="fondo" aria-hidden="true" style={`--trama:url("data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g, '%27')}")`}></div>

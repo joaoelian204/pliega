@@ -1,0 +1,61 @@
+---
+/** Figura de papel dibujada en la compilación: no necesita JavaScript en el navegador. */
+import { estados, type Figura } from '../data/figuras.ts';
+import { BLANCO, TINTA } from '../lib/color.ts';
+import { encuadre, escena, proyecta, visibles, PLANA, type Vista } from '../lib/escena.ts';
+import { TRAMAS, tintaTrama } from '../lib/tramas.ts';
+import type { Faceta } from '../lib/motor.ts';
+
+interface Props {
+  figura: Figura;
+  paso?: number;
+  estado?: Faceta[];
+  vista?: Vista;
+  /** Con trama japonesa sobre la cara de color. */
+  trama?: boolean;
+  /** Misma escala para todos los pasos en lugar de ajustar cada uno. */
+  fija?: boolean;
+  /** Sombra dibujada como un trazo más: un filtro CSS frena el desplazamiento. */
+  sombra?: boolean;
+  color?: string;
+  titulo?: string;
+  class?: string;
+}
+const { figura, paso = figura.pasos.length, vista, trama = false, fija = false, sombra = false, color = figura.color, titulo, class: clase } = Astro.props;
+const estado = Astro.props.estado ?? estados(figura)[paso];
+const final = !Astro.props.estado && paso === figura.pasos.length;
+const v = vista ?? (final ? figura.vista : undefined) ?? PLANA;
+const caras = visibles(escena(estado, color, v));
+const e = encuadre(estado, v);
+const r = fija ? 104 : e.r + 5;
+const n = (x: number) => +x.toFixed(1);
+const m = (x: number) => +x.toFixed(4);
+const camino = (p: [number, number][]) => 'M' + p.map(([x, y]) => `${n(x)} ${n(y)}`).join('L') + 'z';
+const t = trama && figura.trama !== 'liso' ? TRAMAS[figura.trama] : null;
+const id = `t-${figura.id}-${Math.random().toString(36).slice(2, 7)}`;
+const tinta = tintaTrama(color);
+const pr = proyecta(v);
+const [o, ux, uy] = [pr([0, 0, 0]), pr([1, 0, 0]), pr([0, 1, 0])];
+const trazoM = [ux[0] - o[0], ux[1] - o[1], uy[0] - o[0], uy[1] - o[1], o[0], o[1]].map(m).join(' ');
+---
+<svg class:list={['papel', clase]} viewBox={`${n(e.cx - r)} ${n(e.cy - r)} ${n(2 * r)} ${n(2 * r)}`} role={titulo ? 'img' : undefined} aria-label={titulo} aria-hidden={titulo ? undefined : 'true'}>
+  {t && (
+    <defs>
+      <pattern id={id} width={m(t.w)} height={m(t.h)} patternUnits="userSpaceOnUse">
+        {t.modo === 'relleno' ? <path d={t.d} fill={tinta} /> : <path d={t.d} fill="none" stroke={tinta} stroke-width=".9" />}
+      </pattern>
+      {caras.map((c, i) => c.color && <pattern id={`${id}-${i}`} href={`#${id}`} patternTransform={`matrix(${c.matriz.map(m).join(' ')})`} />)}
+    </defs>
+  )}
+  {sombra && <path d={caras.map((c) => camino(c.puntos)).join('')} transform="translate(1.5 5)" class="sombra" />}
+  {caras.map((c, i) => (
+    <>
+      <path d={camino(c.puntos)} fill={c.relleno} stroke={c.relleno} stroke-width=".4" />
+      {t && c.color && <path d={camino(c.puntos)} fill={`url(#${id}-${i})`} />}
+      <path d={c.cantos.map(([a, b]) => `M${n(a[0])} ${n(a[1])}L${n(b[0])} ${n(b[1])}`).join('')} class="canto" />
+    </>
+  ))}
+  {final && figura.trazos?.map((q) => (
+    <path d={q.d} transform={`matrix(${trazoM})`} fill={q.relleno ? (q.blanco ? BLANCO : TINTA) : 'none'} stroke={q.relleno ? 'none' : TINTA} stroke-width="1.6" stroke-linecap="round" />
+  ))}
+</svg>

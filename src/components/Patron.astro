@@ -1,0 +1,18 @@
+---
+/** Patrón de pliegues (展開図): los dobleces de la figura sobre la hoja abierta. */
+import { estados, type Figura } from '../data/figuras.ts';
+import { patron } from '../lib/medidas.ts';
+import { hojaInicial } from '../lib/motor.ts';
+interface Props { figura: Figura; titulo?: string; class?: string }
+const { figura, titulo, class: clase } = Astro.props;
+const marcas = patron(estados(figura).at(-1)!);
+const borde = hojaInicial(figura.forma, 0)[0].hoja;
+const n = (x: number) => +x.toFixed(1);
+const camino = (t: string) => marcas.filter((m) => m.tipo === t).map((m) => `M${n(m.a[0])} ${n(m.a[1])}L${n(m.b[0])} ${n(m.b[1])}`).join('');
+const r = figura.forma === 'rombo' ? 104 : 76;
+---
+<svg class:list={['patron', clase]} viewBox={`${-r} ${-r} ${2 * r} ${2 * r}`} role={titulo ? 'img' : undefined} aria-label={titulo} aria-hidden={titulo ? undefined : 'true'}>
+  <path class="borde" d={'M' + borde.map((p) => p.join(' ')).join('L') + 'z'} />
+  <path class="valle" d={camino('valle')} />
+  <path class="monte" d={camino('monte')} />
+</svg>

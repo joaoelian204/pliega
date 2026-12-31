@@ -1,0 +1,48 @@
+---
+/** Armazón común de todas las páginas. */
+import '../styles/global.css';
+import kaisei from '../assets/fonts/kaisei-tokumin-800.woff2?url';
+import zen from '../assets/fonts/zen-kaku-gothic-new-400.woff2?url';
+import Cabecera from '../components/Cabecera.astro';
+import Pie from '../components/Pie.astro';
+import Seo from '../components/Seo.astro';
+import Visitas from '../components/Visitas.astro';
+import { figuras } from '../data/figuras.ts';
+import type { Seccion } from '../data/menu.ts';
+import { ruta } from '../lib/ruta.ts';
+interface Props {
+  titulo: string;
+  descripcion: string;
+  seccion?: Seccion;
+  /** Color de la cabecera y de la barra del navegador. */
+  cabecera?: string;
+  /** Figura de la imagen que se ve al compartir. */
+  imagen?: string;
+  alt?: string;
+  /** No aparece en buscadores. */
+  oculta?: boolean;
+  datos?: Record<string, unknown>[];
+}
+const { seccion, cabecera = '#fbfcfa', ...seo } = Astro.props;
+const nombres = JSON.stringify(Object.fromEntries(figuras.map((f) => [f.id, f.nombre])));
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content={cabecera} />
+    <link rel="icon" type="image/svg+xml" href={ruta('/favicon.svg')} />
+    {[kaisei, zen].map((href) => <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />)}
+    <Seo {...seo} />
+  </head>
+  <body style={`--cabecera:${cabecera}`}>
+    <a class="saltar" href="#contenido">Ir al contenido</a>
+    <Cabecera seccion={seccion} />
+    <main id="contenido"><slot /></main>
+    <Pie />
+    <script type="application/json" id="nombres" is:inline set:html={nombres} />
+    <script>import '../guiones/comun.ts';</script>
+    <Visitas />
+  </body>
+</html>

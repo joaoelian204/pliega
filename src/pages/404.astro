@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import Papel from '../components/Papel.astro';
+import { figura } from '../data/figuras.ts';
+import { ruta } from '../lib/ruta.ts';
+---
+<Base titulo="Página no encontrada | Pliega" descripcion="Esta dirección no existe." oculta>
+  <div class="taller"><section class="taller-vacio"><Papel figura={figura('avion')!} trama /><div><h1>Esta página salió volando</h1><p>La dirección no existe o cambió de sitio.</p><a class="boton" href={ruta('/figuras/')}>Ver las figuras</a></div></section></div>
+</Base>

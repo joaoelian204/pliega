@@ -1,0 +1,6 @@
+---
+/** Texto partido en palabras para que cada una se despliegue. */
+interface Props { texto: string }
+const palabras = Astro.props.texto.split(' ');
+---
+{palabras.map((p, i) => <><span class="palabra" style={`--i:${i}`}>{p}</span>{' '}</>)}

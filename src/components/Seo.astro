@@ -1,0 +1,26 @@
+---
+/** Todo lo que leen los buscadores y las redes al compartir un enlace. */
+import { enlace } from '../lib/datos.ts';
+interface Props { titulo: string; descripcion: string; imagen?: string; alt?: string; oculta?: boolean; datos?: Record<string, unknown>[] }
+const { titulo, descripcion, imagen = 'grulla', alt = 'Grulla de origami', oculta = false, datos = [] } = Astro.props;
+const canonica = Astro.site && !oculta ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const foto = enlace(Astro.site, `/og/${imagen}.png`);
+// `<` se escapa para que ningún texto pueda cerrar la etiqueta.
+const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': datos }).replace(/</g, '\\u003c');
+---
+<title>{titulo}</title>
+<meta name="description" content={descripcion} />
+<meta name="robots" content={oculta ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
+{canonica && <link rel="canonical" href={canonica} />}
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Pliega" />
+<meta property="og:locale" content="es_ES" />
+<meta property="og:title" content={titulo} />
+<meta property="og:description" content={descripcion} />
+{canonica && <meta property="og:url" content={canonica} />}
+<meta property="og:image" content={foto} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={alt} />
+<meta name="twitter:card" content="summary_large_image" />
+{datos.length > 0 && <script type="application/ld+json" is:inline set:html={json} />}

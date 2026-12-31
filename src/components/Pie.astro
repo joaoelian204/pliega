@@ -1,0 +1,9 @@
+---
+import { menu } from '../data/menu.ts';
+import { ruta } from '../lib/ruta.ts';
+---
+<footer class="pie">
+  <p class="pie-ja" lang="ja">折り紙</p>
+  <p><strong>pliega</strong> es un taller de origami hecho para aprender sin prisa. Tu progreso se guarda solo en este navegador.{process.env.CONTADOR && ' Las visitas se cuentan sin cookies y sin identificar a nadie.'}</p>
+  <nav aria-label="Pie de página">{menu.map(([, texto, a]) => <a href={ruta(a)}>{texto}</a>)}<a href="https://github.com/joaoelian204/pliega">Código en GitHub</a></nav>
+</footer>

@@ -1,0 +1,5 @@
+---
+/** Contador de Cloudflare, sin cookies. Solo aparece si al construir se da su clave pública en CONTADOR. */
+const clave = process.env.CONTADOR;
+---
+{clave && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: clave })} />}

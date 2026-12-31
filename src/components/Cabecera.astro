@@ -1,0 +1,22 @@
+---
+/** Marca, menú, sonido y acceso a la figura a medias. */
+import Papel from './Papel.astro';
+import { figura } from '../data/figuras.ts';
+import { menu, type Seccion } from '../data/menu.ts';
+import { ruta } from '../lib/ruta.ts';
+interface Props { seccion?: Seccion }
+const { seccion } = Astro.props;
+---
+<header class="cabecera">
+  <a class="marca" href={ruta('/')} aria-label="Pliega, inicio">
+    <Papel figura={figura('grulla')!} class="marca-grulla" />
+    <span>pliega</span>
+  </a>
+  <nav aria-label="Principal">
+    {menu.map(([id, texto, a]) => <a href={ruta(a)} aria-current={seccion === id ? 'page' : undefined}>{texto}</a>)}
+  </nav>
+  <button class="sonido" id="sonido" type="button" aria-label="Sonido al pulsar" aria-pressed="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" /><path class="ondas" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /><path class="mudo" d="M16 9.5l5 5M21 9.5l-5 5" /></svg>
+  </button>
+  <a class="boton boton-linea" id="retomar" href={ruta('/figuras/fuji/')}>Empezar a doblar</a>
+</header>
