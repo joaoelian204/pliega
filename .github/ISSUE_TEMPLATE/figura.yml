@@ -1,0 +1,12 @@
+name: Proponer una figura
+description: Un modelo tradicional que falta en el catálogo
+labels: [enhancement]
+body:
+  - type: input
+    id: nombre
+    attributes: { label: ¿Qué figura es?, placeholder: Zorro sentado }
+    validations: { required: true }
+  - type: textarea
+    id: fuente
+    attributes: { label: ¿Dónde se explica?, description: Tiene que ser tradicional o de uso libre, y salir de una hoja cuadrada sin cortes. }
+    validations: { required: true }

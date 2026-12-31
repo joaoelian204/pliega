@@ -1,0 +1,12 @@
+name: Algo no funciona
+description: Un paso confuso, una figura que no sale o un fallo de la página
+labels: [bug]
+body:
+  - type: textarea
+    id: que
+    attributes: { label: ¿Qué pasó y qué esperabas? }
+    validations: { required: true }
+  - type: input
+    id: equipo
+    attributes: { label: Equipo y navegador, placeholder: Android con Chrome / Windows 11 con Firefox }
+    validations: { required: true }
