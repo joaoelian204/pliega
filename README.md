@@ -29,6 +29,7 @@ Aprender origami con dibujos fijos cuesta: entre un paso y el siguiente falta ju
 - **Una sola hoja, sin cortes ni pegamento.** Las pruebas comprueban que el papel nunca se rasga.
 - **Tu papel.** Siete colores, además del original, y tramas japonesas como asanoha o seigaiha.
 - **Sin cuentas.** El progreso se guarda en tu navegador.
+- **Se instala como app y funciona sin internet.** En Android, iPhone, Windows, Mac y Linux, con [los pasos de cada navegador](https://pliega.pages.dev/instalar/).
 - **También por escrito.** Cada figura incluye sus pasos en texto.
 
 ## Cómo se ve
@@ -53,6 +54,7 @@ Aprender origami con dibujos fijos cuesta: entre un paso y el siguiente falta ju
 | Dibujo | Canvas 2D para animar y SVG creado al construir |
 | Sonido | Web Audio, sin archivos: el papel suena con ruido generado |
 | Imágenes para compartir | [sharp](https://sharp.pixelplumbing.com), al construir |
+| App instalable | PWA con service worker propio, sin librerías |
 | Pruebas | Las de Node, sobre las 54 figuras |
 | Publicación | Cloudflare Pages, con GitHub Actions para revisar cada cambio |
 
@@ -100,6 +102,7 @@ src/
 ├── guiones/        lo que se ejecuta en el navegador, uno por página
 ├── layouts/        armazón común
 ├── lib/            motor de plegado, dibujo, sonido, SEO y progreso
+├── pwa/            lo que guarda el sitio para usarlo sin conexión
 ├── pages/          en `[...idioma]`, las que salen en español y en inglés (/en/): inicio, catálogo, lecciones, taller, sitemap e imágenes
 └── styles/         estilos por zona
 ```
