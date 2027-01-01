@@ -1,9 +1,10 @@
 import { lee } from '../lib/progreso.ts';
+import { iniciaApp } from '../lib/app.ts';
 import { dePagina } from '../lib/idioma.ts';
 import { iniciaEntradas } from '../lib/entradas.ts';
 import { iniciaRasgado } from '../lib/rasga.ts';
 import { conSonido, ponSonido, suena } from '../lib/sonido.ts';
-const { t: di, ir } = dePagina();
+const { t: di, ir, idioma } = dePagina();
 const altavoz = document.querySelector<HTMLButtonElement>('#sonido')!;
 altavoz.setAttribute('aria-pressed', String(conSonido()));
 altavoz.addEventListener('click', () => {
@@ -12,6 +13,7 @@ altavoz.addEventListener('click', () => {
   altavoz.setAttribute('aria-pressed', String(si));
   if (si) suena('esquina');
 });
+iniciaApp(idioma);
 iniciaRasgado();
 iniciaEntradas();
 const p = lee();

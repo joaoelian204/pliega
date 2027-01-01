@@ -1,5 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { defineConfig } from 'astro/config';
+import sinConexion from './src/pwa/integra.mjs';
 
 /**
  * Dirección pública, necesaria para el SEO (canónicas, mapa del sitio, imágenes al compartir).
@@ -31,5 +32,5 @@ export default defineConfig({
   // La página siguiente se pide al acercar el puntero o el dedo.
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   devToolbar: { enabled: false },
-  integrations: [protecciones],
+  integrations: [protecciones, sinConexion(BASE)],
 });

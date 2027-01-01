@@ -1,0 +1,16 @@
+---
+/** La muestra el guion de sw.js cuando no hay internet y la página pedida no está guardada. */
+import Base from '../../layouts/Base.astro';
+import Papel from '../../components/Papel.astro';
+import { figura } from '../../data/figuras.ts';
+import { deUrl, enCadaIdioma } from '../../lib/idioma.ts';
+export const getStaticPaths = enCadaIdioma;
+const { t, ir } = deUrl(Astro.url);
+---
+<Base titulo={t('Sin conexión | Pliega', 'Offline | Pliega')} descripcion={t('No hay internet y esta página no está guardada.', 'There is no internet and this page is not saved.')} oculta>
+  <div class="taller"><section class="taller-vacio"><Papel figura={figura('barco')!} trama /><div>
+    <h1>{t('Sin conexión', 'You are offline')}</h1>
+    <p>{t('Esta página todavía no está guardada en tu equipo. Las que ya abriste sí funcionan sin internet.', 'This page isn’t saved on your device yet. The ones you have opened do work without internet.')}</p>
+    <a class="boton" href={ir('/taller/')}>{t('Ir a mi taller', 'Go to my workshop')}</a>
+  </div></section></div>
+</Base>
