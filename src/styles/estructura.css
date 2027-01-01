@@ -5,6 +5,8 @@
 .cabecera nav { display: flex; gap: clamp(1rem, 2.4vw, 2.2rem); }
 .cabecera nav a { white-space: nowrap; padding: .6rem 0; font-weight: 700; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 calc(100% - .3rem) / 0 2px no-repeat; transition: background-size .35s var(--sale); }
 .cabecera nav a:hover, .cabecera nav a[aria-current] { background-size: 100% 2px; }
+.cabecera .instalar-app { display: flex; align-items: center; gap: .35rem; }
+.instalar-app svg { width: 1.15rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .cabecera .boton { min-height: 2.75rem; }
 .sonido { flex: none; width: 2.75rem; height: 2.75rem; margin-inline: -1.5rem -1rem; display: grid; place-items: center; }
 .sonido svg { width: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

@@ -24,7 +24,33 @@ export async function guardaLecciones(idioma: Idioma, todo = instalada()) {
   active?.postMessage({ pagina: location.pathname, idioma, todo });
 }
 
+/** Solo existe en Chrome, Edge, Samsung Internet y parecidos; en los demás se siguen los pasos de /instalar/. */
+interface Invitacion extends Event { prompt(): Promise<unknown> }
+let invitacion: Invitacion | undefined;
+
+/** Abre la ventana de instalar del navegador. Cada invitación sirve una sola vez. */
+export function invita() {
+  if (!invitacion) return false;
+  void invitacion.prompt();
+  invitacion = undefined;
+  return true;
+}
+
+/** Donde se puede, los enlaces de instalar lo hacen en el acto; si no, llevan a los pasos. */
+function iniciaInstalar(idioma: Idioma) {
+  addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    invitacion = e as Invitacion;
+    document.dispatchEvent(new Event('pliega-instalable'));
+  });
+  addEventListener('appinstalled', () => { void guardaLecciones(idioma, true); });
+  document.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('a.solo-navegador') && invita()) e.preventDefault();
+  });
+}
+
 export function iniciaApp(idioma: Idioma) {
+  iniciaInstalar(idioma);
   // Al programar no se guarda nada: se verían versiones viejas.
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
   const registra = () => {

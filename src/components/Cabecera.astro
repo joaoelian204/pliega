@@ -1,5 +1,5 @@
 ---
-/** Marca, menú, cambio de idioma, sonido y acceso a la figura a medias. */
+/** Marca, menú, instalar, cambio de idioma, sonido y acceso a la figura a medias. */
 import Red from './Red.astro';
 import { CODIGO } from '../data/autor.ts';
 import Papel from './Papel.astro';
@@ -21,6 +21,7 @@ const pareja = limpia.startsWith('/404') ? '/' : limpia;
   </a>
   <nav aria-label={t('Principal', 'Main')}>
     {menu.map(([id, texto, a]) => <a href={ir(a)} aria-current={seccion === id ? 'page' : undefined}>{texto[idioma]}</a>)}
+    <a class="instalar-app solo-navegador" href={ir('/instalar/')} aria-current={limpia.startsWith('/instalar') ? 'page' : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M7 10l5 5 5-5M4.5 20h15" /></svg>{t('Instalar', 'Install')}</a>
     <a class="idioma" href={ruta(pareja, otro)} lang={otro} hreflang={otro}>{t('English', 'Español')}</a>
   </nav>
   <a class="codigo" href={CODIGO} target="_blank" rel="noopener" aria-label={t('Dar estrella en GitHub', 'Star on GitHub')} title={t('Se da con el botón Star de GitHub', 'Use the Star button on GitHub')}><Red de="github" /><span>{t('Dar estrella', 'Give a star')}</span></a>
