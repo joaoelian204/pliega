@@ -27,7 +27,7 @@ interface Props {
   datos?: Record<string, unknown>[];
 }
 const { seccion, cabecera = '#fbfcfa', ...seo } = Astro.props;
-const { idioma, t } = deUrl(Astro.url);
+const { idioma, t, ir } = deUrl(Astro.url);
 const nombres = JSON.stringify(Object.fromEntries(figurasDe(idioma).map((f) => [f.id, f.nombre])));
 ---
 <!doctype html>
@@ -37,6 +37,9 @@ const nombres = JSON.stringify(Object.fromEntries(figurasDe(idioma).map((f) => [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content={cabecera} />
     <link rel="icon" type="image/svg+xml" href={ruta('/favicon.svg')} />
+    <link rel="apple-touch-icon" href={ruta('/iconos/apple.png')} />
+    <link rel="manifest" href={ir('/manifest.webmanifest')} />
+    <meta name="apple-mobile-web-app-title" content="Pliega" />
     {[kaisei, zen].map((href) => <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />)}
     <Seo {...seo} />
   </head>
