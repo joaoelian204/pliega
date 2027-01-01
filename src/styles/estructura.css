@@ -17,6 +17,8 @@
 .pie { display: grid; grid-template-columns: auto minmax(0, 34rem) auto; justify-content: space-between; align-items: center; gap: 1.5rem 3rem; padding: 2.5rem var(--margen); background: var(--ai); color: #e6eaf4; font-size: .95rem; }
 .pie-ja { font: 800 1.9rem/1.1 var(--titulo); writing-mode: vertical-rl; color: var(--yamabuki); }
 .pie nav { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
+/* Dentro de la app ya instalada no se ofrece instalarla. */
+@media (display-mode: standalone) { .solo-navegador { display: none !important; } }
 .pie nav a { padding: .5rem 0; text-underline-offset: .3em; }
 /* La raya es la de un doblez en valle, como en los diagramas. */
 .firma { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 2rem; padding-top: 1.5rem; border-top: 2px dashed rgba(230, 234, 244, .35); }

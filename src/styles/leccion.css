@@ -75,3 +75,9 @@
 .privacidad h2 { font-size: 1.6rem; margin: 2.25rem 0 .6rem; }
 .privacidad p + p { margin-top: .9rem; }
 .privacidad .privacidad-resumen { margin-top: .9rem; font-size: 1.25rem; }
+.instalar > .boton { margin-top: 1.5rem; }
+.instalar ol { padding-left: 1.4rem; list-style: decimal; }
+.instalar li + li { margin-top: .4rem; }
+.instalar li::marker { font-weight: 700; color: var(--beni-hondo); }
+.instalar ol + p { margin-top: .6rem; color: var(--gris); }
+.instalar .instalar-tuyo { margin-bottom: .6rem; font-weight: 700; color: var(--beni-hondo); }

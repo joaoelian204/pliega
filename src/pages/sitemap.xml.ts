@@ -5,7 +5,7 @@ import { enlace } from '../lib/datos.ts';
 import { IDIOMAS } from '../lib/idioma.ts';
 
 export const GET: APIRoute = ({ site }) => {
-  const paginas = site ? ['/', '/figuras/', '/privacidad/', ...figuras.map((f) => `/figuras/${f.id}/`)] : [];
+  const paginas = site ? ['/', '/figuras/', '/instalar/', '/privacidad/', ...figuras.map((f) => `/figuras/${f.id}/`)] : [];
   const urls = paginas.flatMap((p) => {
     const versiones = IDIOMAS.map((i) => `<xhtml:link rel="alternate" hreflang="${i}" href="${enlace(site, p, i)}"/>`).join('');
     return IDIOMAS.map((i) => `  <url><loc>${enlace(site, p, i)}</loc>${versiones}</url>`);

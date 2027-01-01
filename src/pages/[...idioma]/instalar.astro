@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import { guias } from '../../data/instalar.ts';
+import { deUrl, enCadaIdioma } from '../../lib/idioma.ts';
+export const getStaticPaths = enCadaIdioma;
+const { idioma, t, ir } = deUrl(Astro.url);
+---
+<Base
+  titulo={t('Instalar Pliega en el teléfono o la computadora | Pliega', 'Install Pliega on your phone or computer | Pliega')}
+  descripcion={t('Cómo instalar Pliega en Android, iPhone, Windows, Mac y Linux, con los pasos de cada navegador. Gratis y sin tienda de aplicaciones.', 'How to install Pliega on Android, iPhone, Windows, Mac and Linux, with steps for each browser. Free, no app store needed.')}
+>
+  <article class="privacidad instalar">
+    <h1>{t('Instalar Pliega', 'Install Pliega')}</h1>
+    <p class="privacidad-resumen">{t('Tenla junto a tus otras apps y dobla también sin internet. Es gratis y no pasa por ninguna tienda.', 'Keep it next to your other apps and fold without internet too. It’s free and needs no app store.')}</p>
+    <p id="ya" role="status" hidden>{t('Pliega está instalada.', 'Pliega is installed.')} <a href={ir('/figuras/')}>{t('Elegir una figura', 'Choose a model')}</a></p>
+    <button class="boton" id="instala" type="button" hidden>{t('Instalar ahora', 'Install now')}</button>
+    <div id="guias">
+      {guias.map((g) => (
+        <section data-navegador={g.id}>
+          <h2>{g.nombre[idioma]}</h2>
+          <p class="instalar-tuyo" hidden>{t('Es lo que estás usando ahora', 'This is what you are using now')}</p>
+          <ol>{g.pasos[idioma].map((p) => <li>{p}</li>)}</ol>
+          {g.nota && <p>{g.nota[idioma]}</p>}
+        </section>
+      ))}
+    </div>
+    <h2>{t('Sin internet', 'Without internet')}</h2>
+    <p>{t('Abre la app una vez con conexión y espera unos segundos: se guardan todas las lecciones, menos de 1 MB. Las novedades llegan solas cuando vuelves a tener internet.', 'Open the app once while connected and wait a few seconds: every lesson is saved, in under 1 MB. Updates arrive on their own when you are back online.')}</p>
+  </article>
+</Base>
+<script>import '../../guiones/instalar.ts';</script>

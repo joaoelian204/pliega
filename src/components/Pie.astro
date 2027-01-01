@@ -8,7 +8,7 @@ const { idioma, t, ir } = deUrl(Astro.url);
 <footer class="pie">
   <p class="pie-ja" lang="ja">折り紙</p>
   <p><strong>pliega</strong> {t('es un taller de origami hecho para aprender sin prisa. Tu progreso se guarda solo en este navegador.', 'is an origami workshop for learning at your own pace. Your progress is saved only in this browser.')}{process.env.CONTADOR && t(' Las visitas se cuentan sin cookies y sin identificar a nadie.', ' Visits are counted without cookies and without identifying anyone.')}</p>
-  <nav aria-label={t('Pie de página', 'Footer')}>{menu.map(([, texto, a]) => <a href={ir(a)}>{texto[idioma]}</a>)}<a href={ir('/privacidad/')}>{t('Privacidad', 'Privacy')}</a></nav>
+  <nav aria-label={t('Pie de página', 'Footer')}>{menu.map(([, texto, a]) => <a href={ir(a)}>{texto[idioma]}</a>)}<a class="solo-navegador" href={ir('/instalar/')}>{t('Instalar la app', 'Install the app')}</a><a href={ir('/privacidad/')}>{t('Privacidad', 'Privacy')}</a></nav>
   <div class="firma">
     <p>{t('Desarrollado por', 'Developed by')} <strong>{AUTOR.nombre}</strong></p>
     <ul>{AUTOR.perfiles.map((p) => <li><a href={p.url} rel="me noopener" aria-label={`${p.usuario} ${t('en', 'on')} ${p.nombre}`}><Red de={p.red} />{p.usuario}</a></li>)}</ul>

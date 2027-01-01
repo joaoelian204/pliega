@@ -14,6 +14,9 @@ const grulla = figura('grulla')!;
   <div>
     <h2 class="palabras" data-entra><Palabras texto={t('Mil grullas, un deseo', 'A thousand cranes, one wish')} /></h2>
     <p>{t('La tradición del', 'The tradition of')} <i lang="ja-Latn">senbazuru</i> {t('promete un deseo a quien pliegue mil. Empieza por la primera: solo necesitas una hoja cuadrada, sin tijeras ni pegamento.', 'grants a wish to whoever folds a thousand. Start with the first one: all you need is a square sheet, no scissors or glue.')}</p>
-    <a class="boton boton-claro" href={ir('/figuras/')}>{t('Elegir una figura', 'Choose a model')}</a>
+    <div class="cierre-acciones">
+      <a class="boton boton-claro" href={ir('/figuras/')}>{t('Elegir una figura', 'Choose a model')}</a>
+      <a class="boton boton-linea solo-navegador" href={ir('/instalar/')}>{t('Instalar la app', 'Install the app')}</a>
+    </div>
   </div>
 </section>

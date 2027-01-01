@@ -49,5 +49,6 @@
 .historia li p:last-child { max-width: 32rem; }
 
 .cierre { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 2rem 4rem; padding: clamp(3rem, 6vw, 5rem) var(--margen); background: var(--beni-hondo); color: #fff; }
+.cierre-acciones { display: flex; flex-wrap: wrap; gap: .8rem; }
 .cierre-grulla { height: auto; aspect-ratio: 1.35; }
 .cierre p { max-width: 32rem; margin: 1rem 0 1.9rem; font-size: 1.15rem; }
